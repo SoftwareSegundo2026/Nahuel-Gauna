@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP1 - 07</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            background: #ffffff;
+            font-family: Arial, sans-serif;
+            padding: 20px 30px;
+        }
+        .gallery {
+            height: calc(100vh - 40px);
+            display: grid;
+            grid-template-columns: 2.1fr 1fr 1fr;
+            grid-template-rows: 1.2fr 1.2fr 1fr;
+            gap: 14px;
+        }
+        .item {
+            border-radius: 10px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+        .img1 { background: #ff7312; grid-column: 1; grid-row: 1 / span 2; }
+        .img2 { background: #27c75a; }
+        .img3 { background: #8554ef; }
+        .img4 { background: #f6c100; }
+        .img5 { background: #4a81e5; }
+        .img6 { background: #f84343; grid-column: 1; grid-row: 3; }
+        .img7 { background: #28b9ad; grid-column: 2; grid-row: 3; }
+        .img8 { background: #e64097; grid-column: 3; grid-row: 3; }
+        @media (max-width: 760px) {
+            .gallery {
+                height: auto;
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: none;
+            }
+            .img1, .img6, .img7, .img8 { grid-column: auto; grid-row: auto; }
+            .item { min-height: 140px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="gallery">
+        <div class="item img1">IMG 1</div>
+        <div class="item img2">IMG 2</div>
+        <div class="item img3">IMG 3</div>
+        <div class="item img4">IMG 4</div>
+        <div class="item img5">IMG 5</div>
+        <div class="item img6">IMG 6</div>
+        <div class="item img7">IMG 7</div>
+        <div class="item img8">IMG 8</div>
+    </main>
+</body>
+</html>

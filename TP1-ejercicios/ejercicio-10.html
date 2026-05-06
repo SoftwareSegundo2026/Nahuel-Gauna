@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP1 - 10</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: #ffffff;
+            padding: 20px 30px 30px;
+            display: flex;
+            align-items: stretch;
+        }
+        .stack {
+            width: 100%;
+            display: grid;
+            gap: 20px;
+            grid-template-rows: 140px 1fr 140px 160px;
+        }
+        .section {
+            border-radius: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-weight: 700;
+        }
+        .hero { background: linear-gradient(90deg, #4685ea 0%, #91bbef 100%); color: #ffffff; font-size: 2.3rem; }
+        .content { border: 1px solid #e5e7eb; color: #444444; font-size: 2rem; border-radius: 10px; padding: 100px; }
+        .features { background: linear-gradient(90deg, #21a93f 0%, #86ecb2 100%); color: #ffffff; font-size: 2.3rem; }
+        .footer { background: #273142; color: #9ca3af; font-size: 2rem; }
+        @media (max-width: 760px) {
+            .stack { grid-template-rows: 110px 260px 110px 120px; }
+            .hero, .features { font-size: 1.7rem; }
+            .content, .footer { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <main class="stack">
+        <section class="section hero">HERO SECTION</section>
+        <section class="section content">CONTENT SECTION</section>
+        <section class="section features">FEATURES SECTION</section>
+        <section class="section footer">FOOTER SECTION</section>
+    </main>
+</body>
+</html>

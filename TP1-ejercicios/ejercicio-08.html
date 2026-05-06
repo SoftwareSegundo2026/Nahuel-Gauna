@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP1 - 08</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: #ffffff;
+            padding: 20px 30px 30px;
+        }
+        .hero {
+            min-height: 380px;
+            border-radius: 16px;
+            background: #3b368c;
+            color: #ffffff;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 28px;
+            text-align: center;
+        }
+        .badge {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            background: #8657f6;
+            border-radius: 14px;
+            padding: 8px 20px;
+            font-weight: 700;
+        }
+        h1 {
+            font-size: 4rem;
+            line-height: 1.05;
+        }
+        .cta {
+            border: 0;
+            background: #7f3df3;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 8px;
+            padding: 14px 30px;
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 28px;
+            margin-top: 20px;
+        }
+        .feature {
+            min-height: 340px;
+            border-radius: 14px;
+            background: #ffffff;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-evenly;
+        }
+        .icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+        }
+        .fast { background: #7f3df3; }
+        .secure { background: #27c75a; }
+        .premium { background: #ff7312; }
+        .feature h2 {
+            font-size: 2rem;
+            color: #333333;
+        }
+        @media (max-width: 760px) {
+            h1 { font-size: 2.6rem; }
+            .features { grid-template-columns: 1fr; }
+            .feature { min-height: 220px; }
+        }
+    </style>
+</head>
+<body>
+    <section class="hero">
+        <div class="badge">NEW</div>
+        <h1>Welcome to<br>Our Platform</h1>
+        <button class="cta">Get Started</button>
+    </section>
+
+    <section class="features">
+        <article class="feature">
+            <div class="icon fast"></div>
+            <h2>Fast</h2>
+        </article>
+        <article class="feature">
+            <div class="icon secure"></div>
+            <h2>Secure</h2>
+        </article>
+        <article class="feature">
+            <div class="icon premium"></div>
+            <h2>Premium</h2>
+        </article>
+    </section>
+</body>
+</html>

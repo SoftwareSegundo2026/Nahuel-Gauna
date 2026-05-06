@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP1 - 00</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: #fff;
+        }
+
+        header {
+            background-color: #575757;
+            color: #fff;
+            text-align: center;
+            padding: 18px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin: 0.5cm 0.5cm 0 0.5cm;
+        }
+
+        .middle {
+            display: flex;
+            flex: 1;
+            gap: 0;
+        }
+
+        nav.left,
+        nav.right {
+            background-color: #cdd3da;
+            width: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #333;
+            text-align: center;
+            flex-shrink: 0;
+            margin: 0.5cm 0.5cm 0 0.5cm;
+        }
+
+        main {
+            flex: 1;
+            border: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: #333;
+            background-color: #ffffff;
+        }
+
+        footer {
+            background-color: #4a4a4a;
+            color: #fff;
+            text-align: center;
+            padding: 18px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin: 0.5cm 0.5cm 0.5cm 0.5cm;
+        }
+    </style>
+</head>
+<body>
+    <header>HEADER</header>
+    <div class="middle">
+        <nav class="left">LEFT<br>NAV</nav>
+        <main>MAIN CONTENT</main>
+        <nav class="right">RIGHT<br>NAV</nav>
+    </div>
+    <footer>FOOTER</footer>
+</body>
+</html>

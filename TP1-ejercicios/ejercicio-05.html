@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP1 - 05</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: #ffffff;
+            padding: 20px 30px 30px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            height: calc(100vh - 40px);
+        }
+        .featured,
+        .box {
+            border-radius: 12px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-weight: 700;
+        }
+        .featured {
+            background: linear-gradient(90deg, #7f39ed 0%, #7b35ea 100%);
+            font-size: 2.2rem;
+            grid-row: 1 / span 2;    
+            height: 700px;
+        }
+        .side {
+            display: grid;
+            grid-template-rows: auto auto;
+            gap: 18px;
+            align-content: center;
+        }
+        .news { background: #3368e0; font-size: 2rem; aspect-ratio: 1; width: 40%; }
+        .gallery { background: #f85c00; font-size: 2rem; aspect-ratio: 1; width: 40%; }
+        @media (max-width: 760px) {
+            .grid {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            .featured {
+                min-height: 280px;
+                grid-row: auto;
+            }
+            .side {
+                grid-template-rows: none;
+            }
+            .box {
+                min-height: 220px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="grid">
+        <section class="featured">FEATURED<br>ARTICLE</section>
+        <section class="side">
+            <article class="box news">NEWS<br>ARTICLE</article>
+            <article class="box gallery">GALLERY</article>
+        </section>
+    </main>
+</body>
+</html>

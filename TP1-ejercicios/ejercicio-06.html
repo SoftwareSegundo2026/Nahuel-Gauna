@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP1 - 06</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: #ffffff;
+            padding: 20px 30px 30px;
+        }
+        .nav {
+            background: #1f2937;
+            border-radius: 10px;
+            color: #ffffff;
+            padding: 18px 26px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .brand { font-size: 2rem; font-weight: 700; }
+        .links {
+            display: flex;
+            gap: 20px;
+            color: #bcbcbc;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        .links span:first-child {
+            background: #7359eb;
+            color: #ffffff;
+            padding: 8px 18px;
+            border-radius: 6px;
+        }
+        .layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            min-height: calc(100vh - 130px);
+        }
+        .featured,
+        .widget {
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-weight: 700;
+        }
+        .featured {
+            background: #26b7ae;
+            color: #ffffff;
+            font-size: 2.8rem;
+        }
+        .widgets {
+            display: grid;
+            grid-template-rows: 1fr 1fr;
+            gap: 20px;
+        }
+        .widget-a {
+            background: #e664b0;
+            color: #ffffff;
+            font-size: 1.6rem;
+        }
+        .widget-b {
+            background: #ffcd10;
+            color: #253043;
+            font-size: 1.6rem;
+        }
+        @media (max-width: 760px) {
+            .nav, .layout { display: block; }
+            .links { margin-top: 14px; flex-wrap: wrap; }
+            .featured { min-height: 280px; margin-bottom: 20px; }
+            .widget { min-height: 180px; }
+            .widget-a { margin-bottom: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="nav">
+        <div class="brand">MyApp</div>
+        <div class="links">
+            <span>Home</span>
+            <span>Services</span>
+            <span>Contact</span>
+        </div>
+    </header>
+
+    <main class="layout">
+        <section class="featured">FEATURED<br>CONTENT</section>
+        <section class="widgets">
+            <article class="widget widget-a">Widget A</article>
+            <article class="widget widget-b">Widget B</article>
+        </section>
+    </main>
+</body>
+</html>

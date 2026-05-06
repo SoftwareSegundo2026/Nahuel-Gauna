@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP1 - 09</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        .card {
+            width: min(400px, 100%);
+            min-height: 760px;
+            background: #e6e8ef;
+            border-radius: 22px;
+            overflow: hidden;
+            position: relative;
+            text-align: center;
+        }
+        .cover {
+            height: 190px;
+            background: linear-gradient(90deg, #6a5ae8 0%, #b89ce8 100%);
+        }
+        .avatar {
+            width: 106px;
+            height: 106px;
+            border-radius: 50%;
+            background: #c6cad3;
+            border: 5px solid #ffffff;
+            position: absolute;
+            top: 135px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .content {
+            padding: 100px 30px 32px;
+        }
+        h1 {
+            font-size: 2.1rem;
+            color: #1e1e1e;
+            margin-bottom: 8px;
+        }
+        .role {
+            color: #666666;
+            font-size: 1rem;
+            margin-bottom: 56px;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            color: #575757;
+            font-size: 0.95rem;
+            margin-bottom: 74px;
+        }
+        .actions {
+            display: flex;
+            gap: 18px;
+        }
+        .actions button {
+            flex: 1;
+            border: 0;
+            border-radius: 10px;
+            padding: 14px 12px;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        .follow {
+            background: linear-gradient(90deg, #7a37eb 0%, #8b43e7 100%);
+            color: #ffffff;
+        }
+        .message {
+            background: #cfd3db;
+            color: #555555;
+        }
+    </style>
+</head>
+<body>
+    <article class="card">
+        <div class="cover"></div>
+        <div class="avatar"></div>
+        <div class="content">
+            <h1>Ana García</h1>
+            <p class="role">UI/UX Designer</p>
+            <div class="stats">
+                <span>128 Posts</span>
+                <span>4.2K Followers</span>
+                <span>312 Following</span>
+            </div>
+            <div class="actions">
+                <button class="follow">Follow</button>
+                <button class="message">Message</button>
+            </div>
+        </div>
+    </article>
+</body>
+</html>

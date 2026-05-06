@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP1 - 04</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: #ffffff;
+            padding: 20px 28px 28px;
+        }
+
+        .header {
+            background: #31314b;
+            color: #4e92ef;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 2.9rem;
+            font-weight: 700;
+            padding: 10px 16px 14px;
+            margin-bottom: 16px;
+        }
+
+        .layout {
+            display: flex;
+            gap: 20px;
+            min-height: calc(100vh - 130px);
+        }
+
+        aside {
+            width: 160px;
+            background: #242341;
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        aside a {
+            display: block;
+            text-align: center;
+            text-decoration: none;
+            color: #d7d7de;
+            background: #4c4a73;
+            border-radius: 6px;
+            padding: 8px;
+            font-size: 1rem;
+        }
+
+        .stats {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            align-content: start;
+        }
+
+        .stat {
+            min-height: 200px;
+            border-radius: 10px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            font-weight: 700;
+        }
+
+        .blue { background: #4f8fd3; }
+        .green { background: #4caf50; }
+        .red { background: #ef4a37; }
+        .orange { background: #ffa400; }
+        .purple { background: #9b59b6; }
+        .teal { background: #2bbba7; }
+
+        @media (max-width: 840px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            aside {
+                width: 100%;
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            aside a {
+                flex: 1 1 120px;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">DASHBOARD</header>
+    <section class="layout">
+        <aside>
+            <a href="#">Home</a>
+            <a href="#">Stats</a>
+            <a href="#">Users</a>
+            <a href="#">Config</a>
+        </aside>
+
+        <div class="stats">
+            <div class="stat blue">1.2K</div>
+            <div class="stat green">$4.5K</div>
+            <div class="stat red">342</div>
+            <div class="stat orange">89%</div>
+            <div class="stat purple">156</div>
+            <div class="stat teal">72%</div>
+        </div>
+    </section>
+</body>
+</html>

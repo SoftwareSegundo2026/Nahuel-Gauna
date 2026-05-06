@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP1 - 03</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Arial, sans-serif;
+            background: #ffffff;
+            color: #333333;
+            padding: 24px;
+        }
+
+        .pricing {
+            width: min(920px, 100%);
+            display: flex;
+            gap: 18px;
+            align-items: end;
+        }
+
+        .plan {
+            flex: 1;
+            min-height: 580px;
+            border-radius: 16px;
+            background: #dedede;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 42px 20px 24px;
+        }
+
+        .plan.featured {
+            min-height: 620px;
+            background: #677ce6;
+            color: #ffffff;
+        }
+
+        .plan h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .price {
+            font-size: 4.6rem;
+            font-weight: 700;
+        }
+
+        button {
+            width: 100%;
+            max-width: 170px;
+            border: 0;
+            border-radius: 8px;
+            padding: 14px 16px;
+            background: #a6a6b8;
+            color: #333333;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .featured button {
+            background: #ffffff;
+            color: #7046bb;
+        }
+
+        @media (max-width: 760px) {
+            .pricing {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .plan,
+            .plan.featured {
+                min-height: 280px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <section class="pricing">
+        <article class="plan">
+            <h2>BASIC</h2>
+            <div class="price">$9</div>
+            <button>Choose</button>
+        </article>
+
+        <article class="plan featured">
+            <h2>PRO ⭐</h2>
+            <div class="price">$29</div>
+            <button>Choose</button>
+        </article>
+
+        <article class="plan">
+            <h2>ENTERPRISE</h2>
+            <div class="price">$99</div>
+            <button>Choose</button>
+        </article>
+    </section>
+</body>
+</html>

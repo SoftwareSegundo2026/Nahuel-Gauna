@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP1 - 12</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        .phone {
+            width: 245px;
+            height: 760px;
+            background: #242341;
+            border: 4px solid #3c3c54;
+            border-radius: 34px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        .speaker {
+            width: 120px;
+            height: 20px;
+            background: #111111;
+            border-radius: 0 0 10px 10px;
+            margin: 4px auto 0;
+        }
+        .app-bar {
+            background: #6b5be8;
+            color: #ffffff;
+            text-align: center;
+            font-size: 1.05rem;
+            font-weight: 700;
+            padding: 16px;
+        }
+        .content {
+            flex: 1;
+            padding: 20px 16px 84px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .item {
+            flex: 1;
+            background: #343357;
+            border-radius: 12px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        .bottom-nav {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #171a2d;
+            display: flex;
+            justify-content: space-evenly;
+            padding: 22px 0;
+        }
+        .dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #4a4a4a;
+        }
+        .dot.active { background: #7163f0; }
+    </style>
+</head>
+<body>
+    <div class="phone">
+        <div class="speaker"></div>
+        <div class="app-bar">My App</div>
+        <div class="content">
+            <div class="item">Item 1</div>
+            <div class="item">Item 2</div>
+            <div class="item">Item 3</div>
+        </div>
+        <div class="bottom-nav">
+            <div class="dot active"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+    </div>
+</body>
+</html>

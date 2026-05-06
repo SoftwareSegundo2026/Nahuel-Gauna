@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP1 - 13</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            background: #131b30;
+            font-family: Arial, sans-serif;
+            padding: 30px;
+        }
+        .board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            align-items: start;
+        }
+        .column {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .column-title {
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 700;
+            text-align: center;
+            padding: 12px;
+        }
+        .todo { background: #55647d; }
+        .progress { background: #3469ea; }
+        .review { background: #f5be00; }
+        .done { background: #27c75a; }
+        .card {
+            min-height: 190px;
+            border-radius: 10px;
+            background: #3c4b64;
+            position: relative;
+        }
+        .card::after {
+            content: "";
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            bottom: 26px;
+            height: 4px;
+            background: #55647d;
+        }
+        .progress-card::after { background: #4d82f0; }
+        .review-card::after { background: #f4c535; }
+        .done-card::after { background: #49d977; }
+        @media (max-width: 900px) {
+            .board {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="board">
+        <section class="column">
+            <div class="column-title todo">TO DO</div>
+            <div class="card"></div>
+            <div class="card"></div>
+        </section>
+
+        <section class="column">
+            <div class="column-title progress">IN PROGRESS</div>
+            <div class="card progress-card"></div>
+        </section>
+
+        <section class="column">
+            <div class="column-title review">REVIEW</div>
+            <div class="card review-card"></div>
+        </section>
+
+        <section class="column">
+            <div class="column-title done">DONE</div>
+            <div class="card done-card"></div>
+            <div class="card done-card"></div>
+            <div class="card done-card"></div>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,37 @@
+[
+  {
+    "id": "7b42e932-0c98-4f3c-bef5-3300baab5f9d",
+    "title": "Momia",
+    "detail": "Excelente",
+    "rating": 0,
+    "createdAt": "2026-07-08T20:19:44.460Z"
+  },
+  {
+    "id": "b2948cf6-b995-4845-af34-467b1544c277",
+    "title": "Rapidos y furisosos 10",
+    "detail": "muy buena",
+    "rating": 5,
+    "createdAt": "2026-07-09T02:03:11.607Z"
+  },
+  {
+    "id": "54339879-f872-43a2-9254-5bf7c4d3bc92",
+    "title": "Avion",
+    "detail": "Excelente me gusto!",
+    "rating": 5,
+    "createdAt": "2026-07-09T04:03:19.608Z"
+  },
+  {
+    "id": "c2f6ba98-a98c-473e-954f-9d8222599b81",
+    "title": "Spider man",
+    "detail": "Espero con ansias la peli nueva del hombre araña!!",
+    "rating": 5,
+    "createdAt": "2026-07-09T15:14:42.940Z"
+  },
+  {
+    "id": "ece5d573-c4b0-403e-bc45-3f542749c48e",
+    "title": "Minions",
+    "detail": "Buenisima!!",
+    "rating": 5,
+    "createdAt": "2026-07-09T16:10:55.877Z"
+  }
+]

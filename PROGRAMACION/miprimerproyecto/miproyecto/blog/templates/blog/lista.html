@@ -1,0 +1,21 @@
+<h1>Mi blog</h1>
+
+<h2>Artículos</h2>
+{% for articulo in articulos %}
+<h3>{{ articulo.titulo }}</h3>
+<p>{{ articulo.contenido }}</p>
+<small>{{ articulo.fecha }}</small>
+<hr>
+{% empty %}
+<p>No hay artículos.</p>
+{% endfor %}
+
+<h2>Tareas</h2>
+{% for tarea in tareas %}
+<h3>{{ tarea.name }}</h3>
+<p>{{ tarea.description }}</p>
+<small>{{ tarea.date }}</small>
+<hr>
+{% empty %}
+<p>No hay tareas.</p>
+{% endfor %}

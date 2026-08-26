@@ -1,10 +1,31 @@
-<h1>Tareas</h1>
+{% extends 'base.html' %}
+{% block title %}Tareas{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold text-slate-900">Tareas</h1>
+    {% if user.is_authenticated %}
+    <a href="{% url 'crear_tarea' %}" class="rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-700">
+        Nueva tarea
+    </a>
+    {% endif %}
+</div>
 
 {% for tarea in tareas %}
-<h3>{{ tarea.name }}</h3>
-<p>{{ tarea.description }}</p>
-<small>{{ tarea.date }}</small>
-<hr>
+<div class="mb-4 rounded-2xl bg-white p-6 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900">{{ tarea.name }}</h2>
+    <p class="mt-2 text-slate-600">{{ tarea.description }}</p>
+    <small class="text-slate-400">{{ tarea.date }}</small>
+    {% if user.is_authenticated %}
+    <div class="mt-4 flex gap-2">
+        <a href="{% url 'editar_tarea' tarea.pk %}" class="rounded-full border border-slate-300 px-4 py-1 text-sm hover:bg-slate-100">Editar</a>
+        <form method="post" action="{% url 'eliminar_tarea' tarea.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="rounded-full bg-rose-100 px-4 py-1 text-sm text-rose-700 hover:bg-rose-200">Borrar</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
 {% empty %}
-<p>No hay tareas.</p>
+<p class="text-slate-500">No hay tareas.</p>
 {% endfor %}
+{% endblock %}

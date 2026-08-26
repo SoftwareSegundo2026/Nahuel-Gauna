@@ -1,21 +1,31 @@
-<h1>Mi blog</h1>
+{% extends 'base.html' %}
+{% block title %}Inicio{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold text-slate-900">Artículos</h1>
+    {% if user.is_authenticated %}
+    <a href="{% url 'createPost' %}" class="rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-700">
+        Nuevo post
+    </a>
+    {% endif %}
+</div>
 
-<h2>Artículos</h2>
 {% for articulo in articulos %}
-<h3>{{ articulo.titulo }}</h3>
-<p>{{ articulo.contenido }}</p>
-<small>{{ articulo.fecha }}</small>
-<hr>
+<div class="mb-4 rounded-2xl bg-white p-6 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900">{{ articulo.titulo }}</h2>
+    <p class="mt-2 text-slate-600">{{ articulo.contenido }}</p>
+    <small class="text-slate-400">{{ articulo.fecha }}</small>
+    {% if user.is_authenticated %}
+    <div class="mt-4 flex gap-2">
+        <a href="{% url 'editPost' articulo.pk %}" class="rounded-full border border-slate-300 px-4 py-1 text-sm hover:bg-slate-100">Editar</a>
+        <form method="post" action="{% url 'deletePost' articulo.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="rounded-full bg-rose-100 px-4 py-1 text-sm text-rose-700 hover:bg-rose-200">Borrar</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
 {% empty %}
-<p>No hay artículos.</p>
+<p class="text-slate-500">No hay artículos.</p>
 {% endfor %}
-
-<h2>Tareas</h2>
-{% for tarea in tareas %}
-<h3>{{ tarea.name }}</h3>
-<p>{{ tarea.description }}</p>
-<small>{{ tarea.date }}</small>
-<hr>
-{% empty %}
-<p>No hay tareas.</p>
-{% endfor %}
+{% endblock %}

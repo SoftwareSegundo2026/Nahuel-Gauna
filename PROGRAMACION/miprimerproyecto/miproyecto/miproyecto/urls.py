@@ -16,9 +16,12 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from tareas import views as tareas_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('cuentas/', include('django.contrib.auth.urls')),
+    path('cuentas/registro/', tareas_views.registro, name='register'),
     path('', include('blog.urls')),
     path('tareas/', include('tareas.urls')),
 ]

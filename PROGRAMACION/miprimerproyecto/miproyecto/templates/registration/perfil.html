@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Mi perfil{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-md rounded-2xl bg-white p-6 shadow-sm">
+    <h1 class="text-2xl font-bold text-slate-900">Mi perfil</h1>
+    <div class="mt-6 space-y-3 text-slate-700">
+        <p><span class="font-semibold">Usuario:</span> {{ profile.user.username }}</p>
+        <p><span class="font-semibold">Nombre:</span> {{ profile.user.first_name }} {{ profile.user.last_name }}</p>
+        <p><span class="font-semibold">Email:</span> {{ profile.user.email }}</p>
+        {% if profile.bio %}
+        <p><span class="font-semibold">Bio:</span> {{ profile.bio }}</p>
+        {% endif %}
+        {% if profile.fecha_nacimiento %}
+        <p><span class="font-semibold">Fecha de nacimiento:</span> {{ profile.fecha_nacimiento }}</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

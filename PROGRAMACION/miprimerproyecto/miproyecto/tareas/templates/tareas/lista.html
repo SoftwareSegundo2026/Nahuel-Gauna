@@ -1,0 +1,10 @@
+<h1>Tareas</h1>
+
+{% for tarea in tareas %}
+<h3>{{ tarea.name }}</h3>
+<p>{{ tarea.description }}</p>
+<small>{{ tarea.date }}</small>
+<hr>
+{% empty %}
+<p>No hay tareas.</p>
+{% endfor %}

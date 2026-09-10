@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #1e1e1e;
+  --color-card: #272727;
+  --color-ink: #ededec;
+  --color-ink-muted: #9a9691;
+  --color-accent: #d97757;
+  --color-accent-soft: #3a2c24;
+  --color-line: #3a3a38;
+  --font-sans: var(--font-geist-sans);
+  --font-serif: var(--font-fraunces);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}

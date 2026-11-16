@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../common/database/database.service.js';
 import { SqliteRepository } from '../common/database/sqlite.repository.js';
 import { CreateAlbumDto } from './dto/create-album.dto.js';
+import { UpdateAlbumDto } from './dto/update-album.dto.js';
 import { AlbumEntity } from './entities/album.entity.js';
 
 @Injectable()
@@ -35,6 +36,23 @@ export class AlbumsRepository extends SqliteRepository<AlbumEntity> {
       .prepare<[string, number]>('INSERT INTO Album (Title, ArtistId) VALUES (?, ?)')
       .run(input.title, input.artistId);
     return this.requireCreated(Number(result.lastInsertRowid));
+  }
+
+  update(id: number, input: UpdateAlbumDto): AlbumEntity | undefined {
+    if (input.title !== undefined || input.artistId !== undefined) {
+      const current = this.findById(id);
+      if (!current) {
+        return undefined;
+      }
+      this.database.connection.prepare<[string, number, number]>(
+        'UPDATE Album SET Title = ?, ArtistId = ? WHERE AlbumId = ?',
+      ).run(input.title ?? current.title, input.artistId ?? current.artistId, id);
+    }
+    return this.findById(id);
+  }
+
+  hasTracks(id: number): boolean {
+    return this.hasReference('Track', 'AlbumId', id);
   }
 
   private requireCreated(id: number): AlbumEntity {

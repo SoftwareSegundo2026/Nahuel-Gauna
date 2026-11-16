@@ -1,0 +1,58 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiBadRequestResponse,
+  ApiCreatedResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiParam,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
+import { AlbumsService } from './albums.service.js';
+import { CreateAlbumDto } from './dto/create-album.dto.js';
+import { AlbumEntity } from './entities/album.entity.js';
+import { PaginationQueryDto } from '../common/dto/pagination-query.dto.js';
+import { WriteKeyGuard } from '../common/auth/write-key.guard.js';
+
+@ApiTags('albums')
+@Controller('albums')
+export class AlbumsController {
+  constructor(private readonly albumsService: AlbumsService) {}
+
+  @Post()
+  @UseGuards(WriteKeyGuard)
+  @ApiBearerAuth('write-key')
+  @ApiBadRequestResponse({ description: 'El cuerpo es inválido o el artista no existe.' })
+  @ApiUnauthorizedResponse({ description: 'Falta una clave de escritura válida.' })
+  @ApiCreatedResponse({ type: AlbumEntity })
+  create(@Body() input: CreateAlbumDto): AlbumEntity {
+    return this.albumsService.create(input);
+  }
+
+  @Get()
+  @ApiBadRequestResponse({ description: 'Los parámetros de paginación son inválidos.' })
+  @ApiOkResponse({ type: AlbumEntity, isArray: true })
+  findAll(@Query() query: PaginationQueryDto): AlbumEntity[] {
+    return this.albumsService.findAll(query);
+  }
+
+  @Get(':id')
+  @ApiParam({ name: 'id', type: Number })
+  @ApiBadRequestResponse({ description: 'El identificador no es un entero positivo.' })
+  @ApiNotFoundResponse({ description: 'No existe el álbum solicitado.' })
+  @ApiOkResponse({ type: AlbumEntity })
+  findOne(@Param('id', ParseIntPipe) id: number): AlbumEntity {
+    return this.albumsService.findOne(id);
+  }
+
+}

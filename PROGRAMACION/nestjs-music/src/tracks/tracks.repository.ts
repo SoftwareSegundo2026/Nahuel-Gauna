@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../common/database/database.service.js';
 import { SqliteRepository } from '../common/database/sqlite.repository.js';
 import { CreateTrackDto } from './dto/create-track.dto.js';
+import { UpdateTrackDto } from './dto/update-track.dto.js';
 import { TrackEntity } from './entities/track.entity.js';
 
 type TrackWriteParameters = [
@@ -70,6 +71,33 @@ export class TracksRepository extends SqliteRepository<TrackEntity> {
       input.unitPrice,
     );
     return this.requireCreated(Number(result.lastInsertRowid));
+  }
+
+  update(id: number, input: UpdateTrackDto): TrackEntity | undefined {
+    const current = this.findById(id);
+    if (!current) {
+      return undefined;
+    }
+
+    const values: TrackWriteParameters = [
+      input.name ?? current.name,
+      input.albumId === undefined ? current.albumId : input.albumId,
+      input.mediaTypeId ?? current.mediaTypeId,
+      input.genreId === undefined ? current.genreId : input.genreId,
+      input.composer === undefined ? current.composer : input.composer,
+      input.milliseconds ?? current.milliseconds,
+      input.bytes === undefined ? current.bytes : input.bytes,
+      input.unitPrice ?? current.unitPrice,
+    ];
+    this.database.connection.prepare<[
+      ...TrackWriteParameters,
+      number,
+    ]>(`
+      UPDATE Track
+      SET Name = ?, AlbumId = ?, MediaTypeId = ?, GenreId = ?, Composer = ?, Milliseconds = ?, Bytes = ?, UnitPrice = ?
+      WHERE TrackId = ?
+    `).run(...values, id);
+    return this.findById(id);
   }
 
   private requireCreated(id: number): TrackEntity {

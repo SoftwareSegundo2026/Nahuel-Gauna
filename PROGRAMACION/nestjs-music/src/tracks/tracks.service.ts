@@ -4,6 +4,7 @@ import { PaginationQueryDto } from '../common/dto/pagination-query.dto.js';
 import { AlbumsRepository } from '../albums/albums.repository.js';
 import { GenresRepository } from '../genres/genres.repository.js';
 import { CreateTrackDto } from './dto/create-track.dto.js';
+import { UpdateTrackDto } from './dto/update-track.dto.js';
 import { TrackEntity } from './entities/track.entity.js';
 import { TracksRepository } from './tracks.repository.js';
 
@@ -27,6 +28,23 @@ export class TracksService {
   create(input: CreateTrackDto): TrackEntity {
     this.ensureRelations(input.albumId, input.genreId, input.mediaTypeId);
     return this.tracksRepository.create(input);
+  }
+
+  update(id: number, input: UpdateTrackDto): TrackEntity {
+    ensurePositiveId(id);
+    this.findOne(id);
+    this.ensureRelations(input.albumId, input.genreId, input.mediaTypeId);
+    return requireResource(this.tracksRepository.update(id, input), 'Pista');
+  }
+
+  remove(id: number): void {
+    ensurePositiveId(id);
+    this.findOne(id);
+    try {
+      this.tracksRepository.deleteById(id);
+    } catch (error) {
+      throwIfForeignKeyConflict(error);
+    }
   }
 
   private ensureRelations(

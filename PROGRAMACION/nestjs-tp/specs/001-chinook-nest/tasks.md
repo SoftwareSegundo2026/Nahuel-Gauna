@@ -1,8 +1,8 @@
 # Tareas 001 — API REST del catálogo Chinook en NestJS
 
-> Estado: **aprobadas; implementación TP-1 terminada y commit local creado; no publicado**  
+> Estado: **aprobadas; implementación y commits por tarea rehechos desde `origin/main` en `feature/tp1-chinook`; pendiente de publicación**
 > Spec: `specs/001-chinook-nest/spec.md` · Plan: `specs/001-chinook-nest/plan.md`  
-> Se implementó el alcance completo por indicación del usuario, con tests primero y gates completos al cierre. El usuario pidió un commit local de cierre; **no hacer push sin autorización explícita.**
+> La secuencia actual contiene commits creados ahora, separados según estas tareas; no representa ni pretende recuperar un historial anterior. Se ejecutarán los gates completos antes de publicar la rama.
 
 ## T1 — Preparar pnpm e instalar dependencias aprobadas
 
@@ -13,7 +13,7 @@
 - [x] pnpm está disponible mediante Corepack sin instalar un gestor global innecesario.
 - [x] Las dependencias figuran correctamente en manifest y lockfile.
 - [x] `pnpm lint`, `pnpm build` y `pnpm test` pasan.
-- [ ] Se registra un commit local de la tarea; no se publica.
+- [x] Se registra un commit local de la tarea; no se publica.
 
 ## T2 — Probar conexión SQLite aislada
 
@@ -155,8 +155,8 @@
 - [x] 400/401/404/409 no dejan mutaciones parciales; respuestas enriquecidas y límites están probados.
 - [x] Swagger representa las rutas reales y los cuatro gates completos pasan: `pnpm lint`, `pnpm build`, `pnpm test`, `pnpm test:e2e`.
 - [x] Checklist y MEMORY del proyecto reflejan el estado real.
-- [x] El commit local de cierre usa el mensaje `trabajo practico nº 1`; no se hace push.
+- [x] El commit local de cierre usa el mensaje `trabajo practico nº 1`.
 
 ## Versionado
 
-El proyecto TP todavía no tenía archivos versionados en el repositorio raíz, así que el commit inicial incorpora los árboles completos de `PROGRAMACION/nestjs-music` y `PROGRAMACION/nestjs-tp`. No incluye dependencias instaladas, secretos, la base runtime ni otros directorios de `PROGRAMACION`. Los cambios están en un commit local de `main`; no se realizó push.
+El proyecto TP todavía no tenía archivos versionados en el repositorio raíz. Esta rama parte de `origin/main` y añade el proyecto mediante commits creados ahora, alineados a T1–T14. No incluye dependencias instaladas, secretos, la base runtime ni otros directorios de `PROGRAMACION`. La rama se publicará solo después de que pasen los gates completos.

@@ -1,0 +1,36 @@
+name: CineClub CI
+
+on:
+  push:
+    paths:
+      - "DISEÑO-WEB/final-2026/**"
+  pull_request:
+    paths:
+      - "DISEÑO-WEB/final-2026/**"
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: DISEÑO-WEB/final-2026
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.8.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: DISEÑO-WEB/final-2026/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+        env:
+          TMDB_API_TOKEN: Bearer ci-placeholder
+          TMDB_BASE_URL: https://api.themoviedb.org/3
+      - run: pnpm build

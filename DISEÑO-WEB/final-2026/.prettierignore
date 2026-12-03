@@ -1,0 +1,2 @@
+# Keep pnpm's canonical generated lockfile formatting.
+pnpm-lock.yaml

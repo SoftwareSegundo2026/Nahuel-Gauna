@@ -1,10 +1,11 @@
 import { createClient } from "@libsql/client";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 
 const e2eUrl = "file:./data/e2e.sqlite";
 process.env.TURSO_DATABASE_URL = e2eUrl;
 delete process.env.TURSO_AUTH_TOKEN;
 
+mkdirSync("./data", { recursive: true });
 const client = createClient({ url: e2eUrl });
 try {
   await client.executeMultiple(

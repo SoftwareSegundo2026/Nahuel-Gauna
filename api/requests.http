@@ -52,3 +52,6 @@ GET {{baseUrl}}/lotes?medicamentoId=1&vencidos=false
 
 ### Listar lotes vencidos
 GET {{baseUrl}}/lotes?vencidos=true
+
+### Listar obras sociales (campos públicos)
+GET {{baseUrl}}/obras-sociales

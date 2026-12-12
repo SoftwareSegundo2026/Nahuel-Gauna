@@ -1,0 +1,120 @@
+# Especificación — API de Farmacia
+
+**Estado:** borrador aprobado para implementación inicial  
+**Dominio asignado:** Farmacia (`Programacion-Final/DOMINIO.md`)  
+**Ubicación de la aplicación:** `/api` en la raíz del repositorio.
+
+## Objetivo
+
+Construir una API REST para administrar medicamentos, lotes, obras sociales y ventas de farmacia. La API debe persistir datos, proteger operaciones mediante JWT/roles y garantizar que una venta y sus descuentos de stock se confirmen completamente o no produzcan cambios.
+
+## Decisiones de contrato (completan vacíos de la consigna)
+
+1. El registro público crea exclusivamente usuarios `CLIENTE`. No acepta el rol en el payload. Los usuarios `ADMIN` se provisionan mediante configuración/seed controlado, nunca mediante registro público.
+2. Las rutas de escritura del negocio (`medicamentos`, `lotes`, `ventas` y administración) requieren JWT `ADMIN`, de acuerdo con la nota del dominio. Registro y login son excepciones públicas necesarias para autenticación.
+3. `POST /api/ventas` recibe cada medicamento y cantidad; no recibe `loteId`. El servidor selecciona lotes vigentes con stock por fecha de vencimiento ascendente (FEFO) y crea un detalle por lote consumido. Puede repartir la cantidad solicitada entre varios lotes. Si el stock total vigente es insuficiente, rechaza toda la operación.
+4. Cada línea de solicitud de venta incluye `recetaPresentada`. Solo es obligatoria y debe ser `true` para medicamentos con `requiereReceta=true`; de lo contrario se responde `400 Bad Request`. No se guarda ni transmite el documento clínico.
+5. El precio de venta se toma de `Medicamento.precio`; `Lote.costo` es costo interno y no se expone en respuestas públicas. `ObraSocial.descuento` se interpreta como porcentaje entre 0 y 100 aplicado al subtotal. Se persisten subtotal, porcentaje aplicado y total para conservar el historial; importes monetarios se redondean a dos decimales.
+6. Medicamentos tienen CRUD completo. Lotes tienen alta y consulta según rutas mínimas; obras sociales, listado; ventas, alta y consulta histórica, sin edición ni borrado.
+7. Los identificadores son enteros positivos. Una baja de medicamento referenciado por ventas/lotes se rechaza con `409` para preservar integridad e historial.
+8. Una misma petición no puede repetir el mismo medicamento como líneas separadas; el DTO rechaza duplicados para evitar ambigüedad y sobreventa accidental.
+
+## Actores e historias de usuario
+
+- **US-01 Cliente:** como visitante, quiero registrarme e iniciar sesión para obtener acceso autenticado como cliente.
+- **US-02 Administrador:** como administrador autenticado, quiero crear, consultar, buscar, editar y dar de baja medicamentos para mantener el catálogo.
+- **US-03 Administrador:** como administrador, quiero asociar principios activos al crear/editar un medicamento y consultar sus lotes.
+- **US-04 Administrador:** como administrador, quiero registrar lotes y consultar su disponibilidad, vencimiento y estado.
+- **US-05 Administrador:** como administrador, quiero consultar obras sociales y sus descuentos aplicables sin revelar datos sensibles.
+- **US-06 Administrador:** como administrador, quiero registrar una venta con varios medicamentos para descontar existencias FEFO y guardar un historial consistente.
+- **US-07 Administrador:** como administrador, quiero consultar el detalle de una venta incluyendo sus líneas, lotes consumidos y valores históricos.
+
+## Requisitos funcionales
+
+### RF-01 — Autenticación y autorización
+
+- Exponer `POST /api/auth/register` y `POST /api/auth/login`.
+- Guardar contraseñas con bcrypt o argon2; nunca retornarlas.
+- Emitir JWT con identidad y rol; tener roles `ADMIN` y `CLIENTE`.
+- Proteger escrituras del negocio con guard de autenticación y rol ADMIN; responder `401` sin/ante token inválido y `403` con rol insuficiente.
+- No aceptar `role` en registro. Respuestas sin secretos ni datos sensibles.
+
+**Aceptación:** registro crea CLIENTE; contraseña persistida hasheada; login válido entrega token; login inválido da `401`; cliente autenticado no ejecuta escritura administrativa (`403`).
+
+### RF-02 — Catálogo de medicamentos
+
+- Implementar `GET /api/medicamentos?buscar=&page=&limit=`, `POST /api/medicamentos`, `GET /api/medicamentos/:id`, `PUT /api/medicamentos/:id`, `DELETE /api/medicamentos/:id`.
+- Alta/edición acepta principios activos asociados; detalle incluye lotes sin datos sensibles.
+- Listado soporta búsqueda textual, filtros combinables disponibles, ordenamiento permitido y paginación con `total`, `page`, `limit`.
+- La baja preserva integridad: si hay dependencias históricas, responder `409`.
+
+**Aceptación:** validación de DTO; `201` alta, `200` consultas/edición, `204` baja, `400` entrada/id inválidos, `404` inexistente, `409` conflicto referencial.
+
+### RF-03 — Lotes e inventario
+
+- Implementar `POST /api/lotes` y `GET /api/lotes?medicamentoId=&vencidos=false`.
+- Validar medicamento existente, cantidad positiva, código y vencimiento; consultar por medicamento y filtrar vencidos/no vencidos.
+- Un lote vencido no aporta stock vendible. La respuesta nunca incluye `costo` a actores no autorizados.
+
+**Aceptación:** alta protegida ADMIN; filtros correctos y entradas inválidas con `400`; medicamento inexistente con `404`.
+
+### RF-04 — Obras sociales
+
+- Implementar `GET /api/obras-sociales`.
+- Mostrar únicamente campos no sensibles necesarios para la operación; aplicar descuento configurado al subtotal al vender.
+
+**Aceptación:** respuestas no filtran credenciales, datos personales ni información sensible; descuentos inválidos fuera de 0–100 no pueden persistirse.
+
+### RF-05 — Venta transaccional
+
+- Implementar `POST /api/ventas` y `GET /api/ventas/:id`.
+- Solicitud contiene líneas únicas por medicamento (id, cantidad y recetaPresentada) y `obraSocialId` opcional.
+- Validar medicamentos/obra social existentes, receta requerida, cantidad positiva y stock vigente suficiente.
+- En una sola transacción, bloquear/serializar el inventario necesario, asignar lotes FEFO vigentes, dividir la cantidad en detalles por lote, descontar stock y crear venta/detalles.
+- Calcular subtotal desde precio de medicamento por cantidad; si hay obra social aplicar porcentaje al subtotal y redondear total final a 2 decimales.
+- Si falla cualquier línea, revertir venta, detalles y todos los descuentos de stock. Ventas históricas son inmutables.
+
+**Aceptación:** venta válida registra snapshot de precio/importe y detalle de lotes; FEFO elige vencimiento ascendente; insuficiencia responde `409`; lote vencido no se consume; receta faltante responde `400`; inexistencias `404`; cualquier error deja stock y ventas sin cambios parciales; solicitudes simultáneas no venden unidades por encima del stock disponible.
+
+### RF-06 — Contratos HTTP y documentación
+
+- Prefijo `/api`; DTOs de entrada y salida; respuestas y errores coherentes con `200`, `201`, `204`, `400`, `401`, `403`, `404`, `409`.
+- Publicar Swagger sincronizado con contratos, seguridad, filtros y esquemas.
+
+**Aceptación:** rutas, DTOs y respuestas están documentados y la documentación se genera al arrancar.
+
+## Requisitos no funcionales
+
+- NestJS 11/12, TypeScript estricto, pnpm, TypeORM o Prisma y PostgreSQL; class-validator/class-transformer; JWT; bcrypt/argon2; Swagger; Jest o Vitest con supertest; GitHub Actions.
+- Arquitectura controller → service/facade → repository/DAO; no SQL en controllers. Toda entrada/salida pasa por DTOs.
+- No usar `any`, `@ts-ignore` ni casts forzados sin justificación escrita.
+- Configuración sensible exclusivamente en entorno; `.env.example` no contiene secretos reales.
+- Migraciones y seed deben funcionar desde una base vacía. Seed: 4 medicamentos con 1–2 principios activos, 2 lotes por medicamento (al menos uno próximo a vencer), 2 obras sociales con descuentos distintos y 1 venta de ejemplo.
+
+## Requisitos de prueba y criterios de terminado
+
+Para **cada RF**: al menos un test unitario y un e2e; mínimo seis tests totales. Agregar casos de autorización, validación, filtros, FEFO, vencimiento, receta, descuento, stock insuficiente `409`, rollback de venta multiítem y concurrencia.
+
+La entrega funcional queda terminada cuando:
+
+- migraciones y seed corren desde cero;
+- todos los endpoints y permisos cumplen esta especificación;
+- `pnpm lint`, `pnpm build`, `pnpm test` y `pnpm test:e2e` pasan;
+- CI ejecuta los cuatro gates en push y PR;
+- README técnico, `.env.example`, colección HTTP, Swagger y `MEMORY.md` están actualizados;
+- cada tarea SDD está cubierta por commits separados y la implementación no contiene cambios sin especificar.
+
+## Trazabilidad RF → pruebas
+
+| Requisito | Unitarias mínimas | E2E mínimas |
+|---|---|---|
+| RF-01 | hash/token/roles | registro, login y acceso denegado |
+| RF-02 | reglas/filtros del servicio | CRUD, búsqueda/paginación y códigos |
+| RF-03 | filtros/validación de inventario | alta y consulta de lotes |
+| RF-04 | cálculo/serialización de descuento | listado sin campos sensibles |
+| RF-05 | FEFO/descuento/rollback | venta válida, falta de stock y atomicidad |
+| RF-06 | validación/serialización de DTO | prefijo, validaciones y contrato Swagger |
+
+## Fuera de alcance inicial
+
+Docker multi-stage, docker-compose, CD y observabilidad avanzada son bonus; se consideran solo después de cumplir requisitos y gates obligatorios.

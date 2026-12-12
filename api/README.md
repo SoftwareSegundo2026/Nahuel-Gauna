@@ -1,0 +1,61 @@
+# API de Farmacia
+
+API REST para el TP final de Programación. La consigna original se conserva en `../Programacion-Final/`.
+
+## Stack
+
+NestJS 11, TypeScript estricto, pnpm, TypeORM, PostgreSQL, class-validator/class-transformer, JWT, bcryptjs, Swagger y Jest/supertest.
+
+## Requisitos locales
+
+- Node.js 22 o compatible.
+- pnpm (este repo se instala con `corepack pnpm`).
+- PostgreSQL accesible mediante `DATABASE_URL`.
+
+## Configuración y ejecución
+
+1. Copiar `.env.example` a `.env` y configurar `DATABASE_URL` y un `JWT_SECRET` aleatorio y largo. No subir `.env`.
+2. Desde esta carpeta, instalar dependencias con `corepack pnpm install --ignore-scripts`.
+3. Crear la base de datos configurada en `DATABASE_URL`.
+4. Ejecutar `corepack pnpm migration:run` y `corepack pnpm seed`.
+5. Iniciar con `corepack pnpm start:dev`.
+6. API: `http://localhost:3000/api`; Swagger: `http://localhost:3000/docs`.
+
+El seed crea 4 medicamentos con principios activos, 2 lotes por medicamento (uno próximo a vencer), 2 obras sociales y una venta. Para provisionar el administrador, definir `ADMIN_EMAIL` y `ADMIN_PASSWORD` en `.env` antes del seed. El registro HTTP público solo crea usuarios CLIENTE.
+
+## Migraciones, build y pruebas
+
+- `corepack pnpm migration:run`
+- `corepack pnpm migration:revert`
+- `corepack pnpm seed`
+- `corepack pnpm lint`
+- `corepack pnpm build`
+- `corepack pnpm test`
+- `corepack pnpm test:e2e`
+
+La venta sigue FEFO: selecciona lotes vigentes por fecha de vencimiento ascendente, y puede repartir la cantidad solicitada entre varios lotes. La venta y cada actualización de stock deben ejecutarse en una transacción con rollback total. Los detalles de contrato y decisiones que completan vacíos de la consigna están en `specs/001-farmacia/spec.md`.
+
+## Esquema inicial
+
+- `Medicamento` ↔ `PrincipioActivo`: relación N-N.
+- `Medicamento` → `Lote`: relación 1-N.
+- `Venta` → `DetalleVenta`: relación 1-N.
+- `ObraSocial` → `Venta`: relación 1-N opcional.
+- `Usuario`: credenciales hasheadas y rol ADMIN/CLIENTE.
+
+El diagrama DER se completará junto con las entidades restantes y endpoints en evolución.
+
+## Endpoints implementados hasta ahora
+
+| Método | Ruta | Acceso | Estado |
+|---|---|---|---|
+| `GET` | `/api` | Público | Estado del servicio |
+| `POST` | `/api/auth/register` | Público | Registro CLIENTE y emisión JWT |
+| `POST` | `/api/auth/login` | Público | Validación de credenciales y emisión JWT |
+| `GET` | `/api/medicamentos` | Público | Búsqueda, filtro receta, orden y paginación |
+| `POST` | `/api/medicamentos` | ADMIN | Alta con principios activos |
+| `GET` | `/api/medicamentos/:id` | Público | Detalle con lotes |
+| `PUT` | `/api/medicamentos/:id` | ADMIN | Edición |
+| `DELETE` | `/api/medicamentos/:id` | ADMIN | Baja; conflicto si existen lotes |
+
+La implementación está en curso: alta/consulta de lotes, obras sociales y ventas todavía no están expuestas. La migración y el seed están escritos, pero deben ejecutarse contra una base PostgreSQL accesible antes de considerar validada la persistencia.

@@ -1,0 +1,35 @@
+@baseUrl = http://localhost:3000/api
+@token = replace-with-admin-jwt
+
+### Estado de servicio
+GET {{baseUrl}}
+
+### Registrar cliente
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "cliente@example.com",
+  "password": "correct-horse-battery"
+}
+
+### Iniciar sesión
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "cliente@example.com",
+  "password": "correct-horse-battery"
+}
+
+### Crear medicamento (ADMIN)
+POST {{baseUrl}}/medicamentos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Paracetamol 500 mg",
+  "precio": 1200,
+  "requiereReceta": false,
+  "principiosActivos": ["Paracetamol"]
+}

@@ -33,3 +33,22 @@ Content-Type: application/json
   "requiereReceta": false,
   "principiosActivos": ["Paracetamol"]
 }
+
+### Crear lote (ADMIN)
+POST {{baseUrl}}/lotes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "medicamentoId": 1,
+  "codigo": "PARA-2027-001",
+  "cantidad": 100,
+  "fechaVencimiento": "2027-12-31",
+  "costo": 450.25
+}
+
+### Listar lotes no vencidos de un medicamento
+GET {{baseUrl}}/lotes?medicamentoId=1&vencidos=false
+
+### Listar lotes vencidos
+GET {{baseUrl}}/lotes?vencidos=true

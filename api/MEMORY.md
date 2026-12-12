@@ -14,8 +14,9 @@ Se utiliza GitHub Copilot como asistente para analizar la consigna, planificar t
 ## Registro de tareas
 
 - Inicio: revisión completa de README, DOMINIO, RUBRICA y ENTREGA; ausencia de implementación de farmacia confirmada en el workspace.
-- Rama de trabajo: `feature/farmacia-initial`, creada desde `main` porque el repositorio no tiene rama `develop` local/remota.
+- Rama de trabajo: `feature/farmacia-initial`, creada desde `main`. Se está preparando `develop` desde el `main` actualizado para integrar esta feature; en la inspección más reciente aún no existía `origin/develop`.
 - Base inicial: scaffold NestJS 11, configuración TypeORM/PostgreSQL, seis entidades de dominio más Usuario y migración inicial, seed, registro/login JWT, guards de rol, algoritmo FEFO puro, CRUD/listado de medicamentos, filtros, Swagger, validación global, CI y colección HTTP inicial.
 - Última verificación local: lint, build, 8 pruebas unitarias y 4 e2e pasan. Instalación congelada funciona con `pnpm install --frozen-lockfile --ignore-scripts`; el script opcional de `@scarf/scarf` queda explícitamente deshabilitado en `pnpm-workspace.yaml`.
 - No se pudo probar la migración/seed contra PostgreSQL: el servidor local responde, pero no existe rol PostgreSQL `nahuel` y la elevación a `postgres` solicita contraseña.
 - La implementación no está terminada: faltan rutas de lotes, obras sociales y ventas; transacción de ventas integrada; tests por RF; verificación DB desde cero y configuración de protección de merge. No declarar entrega completa hasta cerrar esas tareas.
+- Commits de la feature hasta la fecha: SDD `5017e59`, scaffolding `b108570`, modelo/migración `e3342c2`, auth `676de0a`, FEFO `4913cca`, CRUD medicamentos `350703c`, CI `7c9030d`, documentación/requests `4e59431`.

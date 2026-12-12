@@ -7,7 +7,7 @@ Estados: `[ ]` pendiente, `[-]` en curso, `[x]` completada. Cada tarea debe cerr
 - [x] T-002 Crear scaffolding NestJS 11 con pnpm, TypeScript estricto y estructura modular.
 - [x] T-003 Configurar lint, build, Jest/supertest y scripts gates.
 - [-] T-004 Configurar PostgreSQL/ORM, variables, módulo de persistencia y entorno de tests; falta validar conexión/migración real.
-- [x] T-005 Configurar DTO validation global y Swagger; falta completar DTOs funcionales por recurso.
+- [-] T-005 Configurar validación global y Swagger; faltan DTOs/contratos documentados de los recursos aún no implementados.
 
 ## Modelo y datos
 - [x] T-006 Crear entidad Usuario/Rol y autenticación básica de persistencia.

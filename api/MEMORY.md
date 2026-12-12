@@ -14,15 +14,22 @@ Se utiliza GitHub Copilot como asistente para analizar la consigna, planificar t
 ## Registro de tareas
 
 - Inicio: revisión completa de README, DOMINIO, RUBRICA y ENTREGA; ausencia de implementación de farmacia confirmada en el workspace.
-- Rama de trabajo: `feature/farmacia-initial`, creada desde `main`. Se está preparando `develop` desde el `main` actualizado para integrar esta feature; en la inspección más reciente aún no existía `origin/develop`.
+- La rama inicial `feature/farmacia-initial` se integró en `develop`; posteriormente también se integró la feature de lotes mediante el PR #6.
 - Base inicial: scaffold NestJS 11, configuración TypeORM/PostgreSQL, seis entidades de dominio más Usuario y migración inicial, seed, registro/login JWT, guards de rol, algoritmo FEFO puro, CRUD/listado de medicamentos, filtros, Swagger, validación global, CI y colección HTTP inicial.
 - Última verificación local: lint, build, 8 pruebas unitarias y 4 e2e pasan. Instalación congelada funciona con `pnpm install --frozen-lockfile --ignore-scripts`; el script opcional de `@scarf/scarf` queda explícitamente deshabilitado en `pnpm-workspace.yaml`.
 - No se pudo probar la migración/seed contra PostgreSQL: el servidor local responde, pero no existe rol PostgreSQL `nahuel` y la elevación a `postgres` solicita contraseña.
-- La implementación no está terminada: faltan rutas de lotes, obras sociales y ventas; transacción de ventas integrada; tests por RF; verificación DB desde cero y configuración de protección de merge. No declarar entrega completa hasta cerrar esas tareas.
+- La implementación no está terminada: ventas y su transacción integrada, tests por RF completos, verificación DB desde cero y configuración de protección de merge siguen pendientes. No declarar entrega completa hasta cerrar esas tareas.
 - Commits de la feature hasta la fecha: SDD `5017e59`, scaffolding `b108570`, modelo/migración `e3342c2`, auth `676de0a`, FEFO `4913cca`, CRUD medicamentos `350703c`, CI `7c9030d`, documentación/requests `4e59431`.
 
-## Tarea siguiente: endpoint de lotes
+## Tarea completada: endpoint de lotes
 
 - Se actualizó `develop` con `git pull --ff-only origin develop` y se creó `feature/farmacia-lotes` desde ese estado.
 - Implementación: DTOs, repository, service, controller y módulo NestJS para `POST /api/lotes` y `GET /api/lotes`; escritura requiere ADMIN, lectura es pública. El DTO de salida excluye `costo`; se valida medicamento existente/código único; listado ordena por vencimiento y filtra `vencidos` respecto a la fecha UTC del servidor.
 - Verificación completa de la tarea: lint y build pasan; 13 pruebas unitarias (5 suites) y 6 e2e (4 suites) pasan. PostgreSQL real sigue sin validación por la limitación local de credenciales registrada arriba.
+
+## Tarea completada: consulta de obras sociales
+
+- El usuario integró la feature de lotes: `origin/develop` contiene el merge `a246f8b`. Se actualizó `develop` con fast-forward y se creó `feature/farmacia-obras-sociales`.
+- Implementación RF-04: `GET /api/obras-sociales` público, ordenado por nombre, con DTO de salida acotado a `id`, `nombre` y `descuento`; no se serializan ventas ni relaciones internas.
+- Añadidas pruebas unitarias/e2e, README y request HTTP. Suite completa pasa en esta rama: lint, build, 15 pruebas unitarias (6 suites) y 7 e2e (5 suites). La conexión PostgreSQL real sigue pendiente de credenciales locales.
+- La rama `feature/farmacia-obras-sociales` está preparada localmente; no hacer push ni merge automáticamente. Esperar a que el usuario solicite el push.

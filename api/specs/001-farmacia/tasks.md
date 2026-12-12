@@ -21,18 +21,18 @@ Estados: `[ ]` pendiente, `[-]` en curso, `[x]` completada. Cada tarea debe cerr
 - [x] T-012 Implementar CRUD de medicamentos y principios activos asociados (RF-02).
 - [x] T-013 Implementar búsqueda, filtro combinado por receta, ordenamiento y paginación (RF-02).
 - [x] T-014 Implementar alta/consulta de lotes y filtros de vencimiento (RF-03).
-- [ ] T-015 Implementar listado de obras sociales con salida segura (RF-04).
+- [x] T-015 Implementar listado de obras sociales con salida segura (RF-04).
 
 ## Ventas y cobertura
 - [-] T-016 Implementar asignación FEFO y cálculo de distribución entre lotes; algoritmo puro con tests listo, falta integrarlo al servicio transaccional.
 - [ ] T-017 Implementar transacción completa, bloqueo/serialización de stock y rollback (RF-05).
 - [ ] T-018 Implementar receta, snapshots de importes, descuento porcentual y redondeo.
 - [ ] T-019 Implementar consulta de venta y códigos/errores requeridos.
-- [-] T-020 Añadir tests unitarios y e2e mapeados a cada RF; hay cobertura inicial de estado, auth, medicamentos, lotes y FEFO, faltan obras sociales y transacción.
+- [-] T-020 Añadir tests unitarios y e2e mapeados a cada RF; hay cobertura inicial de estado, auth, medicamentos, lotes, obras sociales y FEFO, falta transacción.
 
 ## Entrega
-- [-] T-021 Documentación técnica inicial y variables; README ya cubre lotes, faltan DER final y contratos restantes.
-- [-] T-022 Colección `.http` cubre estado, auth, medicamento y lotes; ampliar con obras sociales y venta.
+- [-] T-021 Documentación técnica inicial y variables; README cubre obras sociales, faltan DER final y contratos de venta.
+- [-] T-022 Colección `.http` cubre estado, auth, medicamentos, lotes y obras sociales; falta venta.
 - [x] T-023 Añadir workflow GitHub Actions para lint/build/test/e2e en push y PR.
 - [ ] T-024 Completar `MEMORY.md`, confirmar protección de merge y revisión de secretos.
 - [ ] T-025 Ejecutar verificación limpia de todos los gates y arranque local.

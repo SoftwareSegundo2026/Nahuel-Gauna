@@ -12,12 +12,14 @@ import { PrincipioActivo } from './domain/entities/principio-activo.entity';
 import { Usuario } from './domain/entities/usuario.entity';
 import { Venta } from './domain/entities/venta.entity';
 import { MedicamentosModule } from './domain/medicamentos/medicamentos.module';
+import { LotesModule } from './domain/lotes/lotes.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     AuthModule,
     MedicamentosModule,
+    LotesModule,
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({

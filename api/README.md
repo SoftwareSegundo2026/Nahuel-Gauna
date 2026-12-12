@@ -57,5 +57,7 @@ El diagrama DER se completará junto con las entidades restantes y endpoints en 
 | `GET` | `/api/medicamentos/:id` | Público | Detalle con lotes |
 | `PUT` | `/api/medicamentos/:id` | ADMIN | Edición |
 | `DELETE` | `/api/medicamentos/:id` | ADMIN | Baja; conflicto si existen lotes |
+| `POST` | `/api/lotes` | ADMIN | Alta de lote asociado a medicamento |
+| `GET` | `/api/lotes?medicamentoId=&vencidos=false` | Público | Consulta por medicamento/estado de vencimiento |
 
-La implementación está en curso: alta/consulta de lotes, obras sociales y ventas todavía no están expuestas. La migración y el seed están escritos, pero deben ejecutarse contra una base PostgreSQL accesible antes de considerar validada la persistencia.
+La respuesta de lotes no expone el costo interno. En el listado, `vencidos=false` (predeterminado) muestra lotes con vencimiento desde hoy; `vencidos=true` muestra los que vencieron antes de hoy, usando la fecha UTC del servidor. La implementación está en curso: obras sociales y ventas todavía no están expuestas. La migración y el seed están escritos, pero deben ejecutarse contra una base PostgreSQL accesible antes de considerar validada la persistencia.

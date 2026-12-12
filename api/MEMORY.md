@@ -20,3 +20,9 @@ Se utiliza GitHub Copilot como asistente para analizar la consigna, planificar t
 - No se pudo probar la migración/seed contra PostgreSQL: el servidor local responde, pero no existe rol PostgreSQL `nahuel` y la elevación a `postgres` solicita contraseña.
 - La implementación no está terminada: faltan rutas de lotes, obras sociales y ventas; transacción de ventas integrada; tests por RF; verificación DB desde cero y configuración de protección de merge. No declarar entrega completa hasta cerrar esas tareas.
 - Commits de la feature hasta la fecha: SDD `5017e59`, scaffolding `b108570`, modelo/migración `e3342c2`, auth `676de0a`, FEFO `4913cca`, CRUD medicamentos `350703c`, CI `7c9030d`, documentación/requests `4e59431`.
+
+## Tarea siguiente: endpoint de lotes
+
+- Se actualizó `develop` con `git pull --ff-only origin develop` y se creó `feature/farmacia-lotes` desde ese estado.
+- Implementación: DTOs, repository, service, controller y módulo NestJS para `POST /api/lotes` y `GET /api/lotes`; escritura requiere ADMIN, lectura es pública. El DTO de salida excluye `costo`; se valida medicamento existente/código único; listado ordena por vencimiento y filtra `vencidos` respecto a la fecha UTC del servidor.
+- Verificación completa de la tarea: lint y build pasan; 13 pruebas unitarias (5 suites) y 6 e2e (4 suites) pasan. PostgreSQL real sigue sin validación por la limitación local de credenciales registrada arriba.

@@ -14,6 +14,7 @@ import { Venta } from './domain/entities/venta.entity';
 import { MedicamentosModule } from './domain/medicamentos/medicamentos.module';
 import { LotesModule } from './domain/lotes/lotes.module';
 import { ObrasSocialesModule } from './domain/obras-sociales/obras-sociales.module';
+import { VentasModule } from './domain/ventas/ventas.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { ObrasSocialesModule } from './domain/obras-sociales/obras-sociales.modu
     MedicamentosModule,
     LotesModule,
     ObrasSocialesModule,
+    VentasModule,
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({

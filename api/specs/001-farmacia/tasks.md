@@ -24,15 +24,15 @@ Estados: `[ ]` pendiente, `[-]` en curso, `[x]` completada. Cada tarea debe cerr
 - [x] T-015 Implementar listado de obras sociales con salida segura (RF-04).
 
 ## Ventas y cobertura
-- [-] T-016 Implementar asignación FEFO y cálculo de distribución entre lotes; algoritmo puro con tests listo, falta integrarlo al servicio transaccional.
-- [ ] T-017 Implementar transacción completa, bloqueo/serialización de stock y rollback (RF-05).
-- [ ] T-018 Implementar receta, snapshots de importes, descuento porcentual y redondeo.
-- [ ] T-019 Implementar consulta de venta y códigos/errores requeridos.
-- [-] T-020 Añadir tests unitarios y e2e mapeados a cada RF; hay cobertura inicial de estado, auth, medicamentos, lotes, obras sociales y FEFO, falta transacción.
+- [x] T-016 Implementar asignación FEFO y distribución entre lotes; integración en venta con orden determinista.
+- [x] T-017 Implementar transacción, bloqueo pesimista de lotes y validación previa a persistencia para rollback (RF-05); pendiente verificar concurrencia con PostgreSQL real.
+- [x] T-018 Implementar receta, snapshots de importes, descuento porcentual y redondeo a centavos.
+- [x] T-019 Implementar creación y consulta de venta, validaciones y códigos/errores requeridos.
+- [-] T-020 Añadir tests unitarios y e2e mapeados a cada RF; cobertura de servicio/DTO de ventas añadida, falta concurrencia y rollback comprobado en PostgreSQL real.
 
 ## Entrega
-- [-] T-021 Documentación técnica inicial y variables; README cubre obras sociales, faltan DER final y contratos de venta.
-- [-] T-022 Colección `.http` cubre estado, auth, medicamentos, lotes y obras sociales; falta venta.
+- [-] T-021 Documentación técnica inicial y variables; README actualizado con contratos y estrategia de ventas, falta DER final.
+- [x] T-022 Colección `.http` cubre estado, auth, medicamentos, lotes, obras sociales y ventas.
 - [x] T-023 Añadir workflow GitHub Actions para lint/build/test/e2e en push y PR.
 - [ ] T-024 Completar `MEMORY.md`, confirmar protección de merge y revisión de secretos.
 - [ ] T-025 Ejecutar verificación limpia de todos los gates y arranque local.

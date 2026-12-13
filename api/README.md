@@ -33,7 +33,7 @@ El seed crea 4 medicamentos con principios activos, 2 lotes por medicamento (uno
 - `corepack pnpm test`
 - `corepack pnpm test:e2e`
 
-La venta sigue FEFO: selecciona lotes vigentes por fecha de vencimiento ascendente, y puede repartir la cantidad solicitada entre varios lotes. La venta y cada actualización de stock deben ejecutarse en una transacción con rollback total. Los detalles de contrato y decisiones que completan vacíos de la consigna están en `specs/001-farmacia/spec.md`.
+Las ventas usan FEFO: seleccionan lotes vigentes por fecha de vencimiento ascendente, reparten unidades entre lotes cuando es necesario y bloquean las filas de inventario dentro de una transacción PostgreSQL. Precio, porcentaje aplicado y totales quedan registrados como valores históricos; si una validación o escritura falla, la transacción revierte todo. Las ventas solo se consultan y no tienen endpoints de edición o borrado. Los detalles de contrato y decisiones que completan vacíos de la consigna están en `specs/001-farmacia/spec.md`.
 
 ## Esquema inicial
 
@@ -60,5 +60,7 @@ El diagrama DER se completará junto con las entidades restantes y endpoints en 
 | `POST` | `/api/lotes` | ADMIN | Alta de lote asociado a medicamento |
 | `GET` | `/api/lotes?medicamentoId=&vencidos=false` | Público | Consulta por medicamento/estado de vencimiento |
 | `GET` | `/api/obras-sociales` | Público | Lista nombre y descuento, sin relaciones internas |
+| `POST` | `/api/ventas` | ADMIN | Registra venta, valida receta y aplica FEFO/obra social en una transacción |
+| `GET` | `/api/ventas/:id` | Público | Consulta importes históricos y lotes consumidos |
 
-La respuesta de lotes no expone el costo interno. En el listado, `vencidos=false` (predeterminado) muestra lotes con vencimiento desde hoy; `vencidos=true` muestra los que vencieron antes de hoy, usando la fecha UTC del servidor. La respuesta pública de obras sociales incluye solo `id`, `nombre` y `descuento`; no serializa ventas ni otros datos internos. La implementación está en curso: ventas todavía no están expuestas. La migración y el seed están escritos, pero deben ejecutarse contra una base PostgreSQL accesible antes de considerar validada la persistencia.
+La respuesta de lotes no expone el costo interno. En el listado, `vencidos=false` (predeterminado) muestra lotes con vencimiento desde hoy; `vencidos=true` muestra los que vencieron antes de hoy, usando la fecha UTC del servidor. La respuesta pública de obras sociales incluye solo `id`, `nombre` y `descuento`; no serializa ventas ni otros datos internos. La migración y el seed están escritos, pero deben ejecutarse contra una base PostgreSQL accesible antes de considerar validada la persistencia.

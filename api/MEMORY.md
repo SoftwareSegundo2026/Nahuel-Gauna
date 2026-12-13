@@ -33,3 +33,11 @@ Se utiliza GitHub Copilot como asistente para analizar la consigna, planificar t
 - Implementación RF-04: `GET /api/obras-sociales` público, ordenado por nombre, con DTO de salida acotado a `id`, `nombre` y `descuento`; no se serializan ventas ni relaciones internas.
 - Añadidas pruebas unitarias/e2e, README y request HTTP. Suite completa pasa en esta rama: lint, build, 15 pruebas unitarias (6 suites) y 7 e2e (5 suites). La conexión PostgreSQL real sigue pendiente de credenciales locales.
 - La rama `feature/farmacia-obras-sociales` está preparada localmente; no hacer push ni merge automáticamente. Esperar a que el usuario solicite el push.
+
+## Tarea en curso: ventas
+
+- Confirmado que el PR #7 de obras sociales ya estaba integrado (`ecf1af4`); `develop` se actualizó con fast-forward y se creó `feature/farmacia-ventas` desde esa base.
+- Implementados `POST /api/ventas` (solo ADMIN) y `GET /api/ventas/:id`, DTOs, service/repository/module e integración en `AppModule`.
+- La creación valida medicamentos, obra social, receta y stock; bloquea lotes vigentes con `pessimistic_write`, los ordena por FEFO, descuenta y persiste venta/detalles en una misma transacción. Los detalles guardan precio unitario histórico y las cabeceras porcentaje/subtotal/total.
+- Pruebas de ventas: FEFO multi-lote, descuento, receta, falta de stock, fallo de línea posterior sin escrituras, consulta 404 y contratos HTTP/validación. Suite completa aprobada: lint, build, 20 pruebas unitarias y 10 e2e.
+- La persistencia transaccional y concurrencia no se han ejercitado contra PostgreSQL real por la limitación de credenciales local ya registrada. No hacer push ni merge hasta que el usuario lo solicite.

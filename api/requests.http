@@ -55,3 +55,22 @@ GET {{baseUrl}}/lotes?vencidos=true
 
 ### Listar obras sociales (campos públicos)
 GET {{baseUrl}}/obras-sociales
+
+### Crear venta (ADMIN; medicamento y cantidad; la API asigna lotes FEFO)
+POST {{baseUrl}}/ventas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "medicamentoId": 1,
+      "cantidad": 3,
+      "recetaPresentada": false
+    }
+  ],
+  "obraSocialId": 1
+}
+
+### Consultar venta y lotes consumidos
+GET {{baseUrl}}/ventas/1

@@ -31,3 +31,43 @@ jobs:
       - run: pnpm build
       - run: pnpm test
       - run: pnpm test:e2e
+
+  postgres-integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: farmacia_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d farmacia_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    defaults:
+      run:
+        working-directory: api
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/farmacia_test
+      JWT_SECRET: integration-test-only-secret-not-for-production
+      ADMIN_EMAIL: admin@integration.test
+      ADMIN_PASSWORD: integration-test-admin-password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: api/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm migration:run
+      - run: pnpm seed
+      - run: pnpm seed
+      - run: pnpm test:postgres

@@ -34,10 +34,18 @@ Se utiliza GitHub Copilot como asistente para analizar la consigna, planificar t
 - Añadidas pruebas unitarias/e2e, README y request HTTP. Suite completa pasa en esta rama: lint, build, 15 pruebas unitarias (6 suites) y 7 e2e (5 suites). La conexión PostgreSQL real sigue pendiente de credenciales locales.
 - La rama `feature/farmacia-obras-sociales` está preparada localmente; no hacer push ni merge automáticamente. Esperar a que el usuario solicite el push.
 
-## Tarea en curso: ventas
+## Tarea completada: ventas (PR #8)
 
-- Confirmado que el PR #7 de obras sociales ya estaba integrado (`ecf1af4`); `develop` se actualizó con fast-forward y se creó `feature/farmacia-ventas` desde esa base.
+- Confirmado que el PR #7 de obras sociales ya estaba integrado (`ecf1af4`); `develop` se actualizó con fast-forward y se creó `feature/farmacia-ventas` desde esa base. El usuario integró la feature por PR #8 (`cc89538`).
 - Implementados `POST /api/ventas` (solo ADMIN) y `GET /api/ventas/:id`, DTOs, service/repository/module e integración en `AppModule`.
 - La creación valida medicamentos, obra social, receta y stock; bloquea lotes vigentes con `pessimistic_write`, los ordena por FEFO, descuenta y persiste venta/detalles en una misma transacción. Los detalles guardan precio unitario histórico y las cabeceras porcentaje/subtotal/total.
 - Pruebas de ventas: FEFO multi-lote, descuento, receta, falta de stock, fallo de línea posterior sin escrituras, consulta 404 y contratos HTTP/validación. Suite completa aprobada: lint, build, 20 pruebas unitarias y 10 e2e.
-- La persistencia transaccional y concurrencia no se han ejercitado contra PostgreSQL real por la limitación de credenciales local ya registrada. No hacer push ni merge hasta que el usuario lo solicite.
+- La persistencia transaccional y concurrencia no se habían ejercitado localmente por falta de rol PostgreSQL `nahuel`; la rama siguiente agrega una suite PostgreSQL dedicada en CI.
+
+## Verificación PostgreSQL en curso
+
+- Confirmado el merge de ventas en `origin/develop` (`cc89538`), actualizado `develop` con fast-forward y creada `feature/farmacia-verificacion-db`.
+- Agregado `test:postgres` con integración contra PostgreSQL real: valida fixture del seed, JWT/roles, rollback total ante fallo posterior y dos ventas concurrentes contra stock insuficiente.
+- CI ahora levanta PostgreSQL 16 desechable, aplica migración, ejecuta seed dos veces y corre la suite de integración.
+- Gates locales estándar pasan: lint, build, 20 unitarias y 10 e2e; la compilación TypeScript del proyecto también pasa. No se pudo ejecutar PostgreSQL localmente: `pg_isready` responde, pero falta rol `nahuel` y sudo requiere contraseña. El resultado de la suite DB queda pendiente del job CI.
+- El primer CI del PR #9 pasó el job `quality`, pero falló `postgres-integration` en el test que agregaba un CHECK para forzar error de detalle: PostgreSQL intentó validarlo contra filas antiguas del seed al crear la constraint. Se corrigió usando `CHECK (...) NOT VALID`, que no escanea filas existentes pero sí impide insertar el detalle nuevo; gates locales vuelven a pasar, falta reejecutar el job remoto.

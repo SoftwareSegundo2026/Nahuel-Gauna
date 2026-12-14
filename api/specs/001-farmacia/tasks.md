@@ -14,10 +14,10 @@ Estados: `[ ]` pendiente, `[-]` en curso, `[x]` completada. Cada tarea debe cerr
 - [x] T-007 Crear entidades Medicamento, PrincipioActivo y relación N-N; migración.
 - [x] T-008 Crear Lote, Venta, DetalleVenta, ObraSocial y relaciones; migración.
 - [-] T-009 Implementar seed reproducible mínimo y provisión opcional de ADMIN; falta ejecutarlo contra DB.
-- [ ] T-010 Probar migración y seed desde base vacía.
+- [-] T-010 Probar migración y seed desde base vacía; job PostgreSQL agregado, pendiente resultado CI.
 
 ## API y seguridad
-- [-] T-011 Implementar registro/login, hash, JWT, guards y roles (RF-01); falta probar permisos con JWT real y completar administración/provisionamiento seguro de ADMIN.
+- [-] T-011 Implementar registro/login, hash, JWT, guards y roles (RF-01); pruebas reales de permisos JWT añadidas al job PostgreSQL, pendientes de ejecución CI.
 - [x] T-012 Implementar CRUD de medicamentos y principios activos asociados (RF-02).
 - [x] T-013 Implementar búsqueda, filtro combinado por receta, ordenamiento y paginación (RF-02).
 - [x] T-014 Implementar alta/consulta de lotes y filtros de vencimiento (RF-03).
@@ -25,10 +25,10 @@ Estados: `[ ]` pendiente, `[-]` en curso, `[x]` completada. Cada tarea debe cerr
 
 ## Ventas y cobertura
 - [x] T-016 Implementar asignación FEFO y distribución entre lotes; integración en venta con orden determinista.
-- [x] T-017 Implementar transacción, bloqueo pesimista de lotes y validación previa a persistencia para rollback (RF-05); pendiente verificar concurrencia con PostgreSQL real.
+- [-] T-017 Implementar transacción y bloqueo pesimista; rollback/concurrencia tienen pruebas PostgreSQL reales añadidas, pendientes de ejecución CI.
 - [x] T-018 Implementar receta, snapshots de importes, descuento porcentual y redondeo a centavos.
 - [x] T-019 Implementar creación y consulta de venta, validaciones y códigos/errores requeridos.
-- [-] T-020 Añadir tests unitarios y e2e mapeados a cada RF; cobertura de servicio/DTO de ventas añadida, falta concurrencia y rollback comprobado en PostgreSQL real.
+- [-] T-020 Añadir tests unitarios y e2e mapeados a cada RF; suite PostgreSQL cubre seed repetido, JWT/roles, rollback y concurrencia, pendiente resultado CI.
 
 ## Entrega
 - [-] T-021 Documentación técnica inicial y variables; README actualizado con contratos y estrategia de ventas, falta DER final.

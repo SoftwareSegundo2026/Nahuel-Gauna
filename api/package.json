@@ -19,7 +19,8 @@
     "test": "jest --config jest.config.ts --runInBand",
     "test:watch": "jest --config jest.config.ts --watch",
     "test:cov": "jest --config jest.config.ts --coverage --runInBand",
-    "test:e2e": "jest --config test/jest-e2e.json --runInBand"
+    "test:e2e": "jest --config test/jest-e2e.json --runInBand",
+    "test:postgres": "jest --config test/jest-postgres-e2e.json --runInBand"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

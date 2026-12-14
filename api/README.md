@@ -15,7 +15,7 @@ NestJS 11, TypeScript estricto, pnpm, TypeORM, PostgreSQL, class-validator/class
 ## Configuración y ejecución
 
 1. Copiar `.env.example` a `.env` y configurar `DATABASE_URL` y un `JWT_SECRET` aleatorio y largo. No subir `.env`.
-2. Desde esta carpeta, instalar dependencias con `corepack pnpm install --ignore-scripts`.
+2. Desde esta carpeta, instalar dependencias con `corepack pnpm install --frozen-lockfile --ignore-scripts`.
 3. Crear la base de datos configurada en `DATABASE_URL`.
 4. Ejecutar `corepack pnpm migration:run` y `corepack pnpm seed`.
 5. Iniciar con `corepack pnpm start:dev`.
@@ -34,7 +34,7 @@ El seed crea 4 medicamentos con principios activos, 2 lotes por medicamento (uno
 - `corepack pnpm test:e2e`
 - `corepack pnpm test:postgres` (suite real con migración/seed, PostgreSQL y credenciales de ADMIN de prueba)
 
-La suite `corepack pnpm test:postgres` requiere una base PostgreSQL descartable con migraciones y seed previos. El workflow de CI levanta PostgreSQL 16, aplica migraciones, ejecuta el seed dos veces y corre las pruebas de integración de OpenAPI, JWT/roles, rollback y concurrencia. Para ejecutarla localmente, definir `DATABASE_URL` (su nombre debe incluir `test`), `JWT_SECRET`, `ADMIN_EMAIL` y `ADMIN_PASSWORD`; luego correr `migration:run`, `seed` dos veces y `test:postgres`. La suite rechaza bases cuyo nombre no incluya `test`. Nunca apuntar las pruebas a una base con datos de uso real.
+La suite `corepack pnpm test:postgres` requiere una base PostgreSQL descartable con migraciones y seed previos. El workflow de CI levanta PostgreSQL 16, aplica migraciones, ejecuta el seed dos veces y corre las pruebas de integración de OpenAPI, autenticación/roles, CRUD y filtros, límites de descuento en PostgreSQL, venta FEFO exitosa, rollback y concurrencia. Para ejecutarla localmente, definir `DATABASE_URL` (su nombre debe incluir `test`), `JWT_SECRET`, `ADMIN_EMAIL` y `ADMIN_PASSWORD`; luego correr `migration:run`, `seed` dos veces y `test:postgres`. La suite rechaza bases cuyo nombre no incluya `test`. Nunca apuntar las pruebas a una base con datos de uso real. El estado del último run de CI debe confirmarse en GitHub Actions; que el workflow esté configurado no demuestra por sí solo que un run haya pasado.
 
 Las ventas usan FEFO: seleccionan lotes vigentes por fecha de vencimiento ascendente, reparten unidades entre lotes cuando es necesario y bloquean las filas de inventario dentro de una transacción PostgreSQL. Precio, porcentaje aplicado y totales quedan registrados como valores históricos; si una validación o escritura falla, la transacción revierte todo. Las ventas solo se consultan y no tienen endpoints de edición o borrado. Los detalles de contrato y decisiones que completan vacíos de la consigna están en `specs/001-farmacia/spec.md`.
 
@@ -101,7 +101,7 @@ erDiagram
 
 La migración inicial materializa estas relaciones en PostgreSQL. Las bajas de medicamentos/lotes/obras sociales referenciados se restringen para conservar el historial de ventas.
 
-## Endpoints implementados hasta ahora
+## Endpoints de la API
 
 | Método | Ruta | Acceso | Estado |
 |---|---|---|---|
@@ -128,8 +128,8 @@ La migración inicial materializa estas relaciones en PostgreSQL. Las bajas de m
 
 La respuesta de lotes no expone el costo interno. En el listado, `vencidos=false` (predeterminado) muestra lotes con vencimiento desde hoy; `vencidos=true` muestra los que vencieron antes de hoy, usando la fecha UTC del servidor. Un lote usado en una venta no se puede modificar ni eliminar, para preservar la auditoría. La respuesta pública de obras sociales incluye solo `id`, `nombre` y `descuento`; no serializa ventas ni otros datos internos. Los descuentos admiten valores entre 0 y 100 con hasta dos decimales. Cambiar una obra social afecta ventas futuras; las ventas existentes conservan el porcentaje histórico aplicado. No se puede borrar una obra social referenciada por ventas. El indicador `recetaPresentada` es opcional para medicamentos sin receta; si requiere receta, su omisión o valor falso provoca `400`.
 
-La suite PostgreSQL comprueba migración, seed, OpenAPI, autorización, rollback y concurrencia; los nuevos CRUD y la migración de rango se validan en el job PostgreSQL después de integrar sus cambios.
+La suite PostgreSQL contiene comprobaciones de migración/seed, OpenAPI, autorización, CRUD/filtros, restricciones de rango, venta FEFO, rollback y concurrencia. La ejecución local estándar no requiere base de datos, pero `test:postgres` sí; revisar el resultado del job `postgres-integration` del último commit en GitHub Actions antes de afirmar que esa versión quedó validada en CI.
 
 ## CI y entrega
 
-El workflow [farmacia-ci.yml](../.github/workflows/farmacia-ci.yml) ejecuta lint, build, unit tests y e2e; además levanta PostgreSQL 16 para migraciones, seed idempotente y pruebas de integración. Para completar la entrega académica, comprobar en GitHub que la protección de `develop` exige los checks, revisar el hash final de `develop` y entregar el enlace del repositorio en Classroom antes del cierre.
+El workflow [farmacia-ci.yml](../.github/workflows/farmacia-ci.yml) ejecuta instalación congelada, lint, build, unit tests y e2e; además levanta PostgreSQL 16 para migraciones, seed idempotente y pruebas de integración. Como evidencia, el PR #14 terminó con 4/4 checks exitosos: `quality` y `postgres-integration` en `push` y `pull_request` para el commit `4aec821`. Esa evidencia corresponde a ese commit; revisar el run asociado a cualquier commit posterior antes de afirmar que está validado. Para completar la entrega académica, comprobar en GitHub que la protección de `develop` exige ambos jobs, revisar el hash final de `develop` y entregar el enlace del repositorio en Classroom antes del cierre.

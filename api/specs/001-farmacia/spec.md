@@ -1,6 +1,6 @@
 # Especificación — API de Farmacia
 
-**Estado:** alcance de cierre actualizado; implementación y verificación de CI en curso
+**Estado:** alcance funcional y CI del PR #14 verificados; cierre documental y requisitos externos pendiente
 **Dominio asignado:** Farmacia (`Programacion-Final/DOMINIO.md`)  
 **Ubicación de la aplicación:** `/api` en la raíz del repositorio.
 

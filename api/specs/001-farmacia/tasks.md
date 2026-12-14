@@ -20,20 +20,20 @@ Estados: `[ ]` pendiente, `[-]` en curso, `[x]` completada. Cada tarea debe cerr
 - [x] T-011 Implementar registro/login, hash, JWT, guards y roles (RF-01); JWT real y roles probados contra PostgreSQL en CI.
 - [x] T-012 Implementar CRUD de medicamentos y principios activos asociados (RF-02).
 - [x] T-013 Implementar búsqueda, filtro combinado por receta, ordenamiento y paginación (RF-02).
-- [-] T-014 Implementar CRUD seguro de lotes, filtros de vencimiento y protección del historial (RF-03); falta CI PostgreSQL tras este cambio.
-- [-] T-015 Implementar CRUD de obras sociales, límites de descuento y salida segura (RF-04); falta CI PostgreSQL tras este cambio.
+- [x] T-014 Implementar CRUD seguro de lotes, filtros de vencimiento y protección del historial (RF-03); PR #13 integrado y sus 4 checks de GitHub pasaron.
+- [x] T-015 Implementar CRUD de obras sociales, límites de descuento y salida segura (RF-04); PR #13 integrado y sus 4 checks de GitHub pasaron.
 
 ## Ventas y cobertura
 - [x] T-016 Implementar asignación FEFO y distribución entre lotes; integración en venta con orden determinista.
 - [x] T-017 Implementar transacción y bloqueo pesimista; rollback y concurrencia comprobados en PostgreSQL 16 en CI.
-- [-] T-018 Implementar receta opcional cuando no aplica, snapshots de importes y descuentos 0–100 con redondeo a centavos; validar migración/rango en CI.
+- [x] T-018 Implementar receta opcional cuando no aplica, snapshots de importes y descuentos 0–100 con redondeo a centavos; implementación y migración incluidos en PR #13, cuyos 4 checks de GitHub pasaron.
 - [x] T-019 Implementar creación y consulta de venta, validaciones y códigos/errores requeridos.
-- [-] T-020 Añadir tests unitarios y e2e mapeados a cada RF; se agregaron pruebas PostgreSQL de búsqueda/paginación, filtros, límites CHECK, venta FEFO exitosa y se concretó la matriz con nombres de pruebas. Gates unit/e2e locales pasan; ejecutar la suite PostgreSQL y confirmar CI de esta rama antes de cerrar.
+- [x] T-020 Añadir tests unitarios y e2e mapeados a cada RF; la matriz nombra las pruebas y se agregaron casos PostgreSQL de búsqueda/paginación, filtros, límites CHECK y venta FEFO exitosa. Lint/build, 29 unitarias y 10 e2e pasaron localmente; los jobs `quality` y `postgres-integration` pasaron en CI para PR #14.
 
 ## Entrega
 - [x] T-021 Documentación técnica, DER, variables y contratos actualizados en README.
-- [-] T-022 Colección `.http` actualizada con los flujos CRUD nuevos; verificar sus requests al integrar.
-- [-] T-023 Workflow ampliado para ejecutar en cada push/PR; PR #12 integrado y los cambios de esta rama aún requieren CI verde.
-- [-] T-024 `MEMORY.md` actualizado y secretos revisados; comprobar/configurar manualmente protección requerida de `develop` en GitHub.
-- [-] T-025 Instalación congelada, lint, build, unit/e2e y PostgreSQL CI verificados; repetir CI tras este cierre y confirmar arranque local de entrega.
+- [-] T-022 Colección `.http` actualizada con los flujos CRUD; falta probar manualmente las requests en un cliente HTTP.
+- [x] T-023 Workflow configurado para push y pull request; PR #12 integrado y sus checks reportados exitosos.
+- [-] T-024 `MEMORY.md` actualizado; falta cerrar revisión de secretos y comprobar/configurar manualmente protección requerida de `develop` en GitHub.
+- [-] T-025 Instalación congelada, lint, build, 29 unitarias y 10 e2e pasan localmente; PR #14 tuvo 4/4 checks, incluidos `quality` y `postgres-integration`. Falta CI de esta rama documental, probar arranque local con configuración válida y comprobar protección de rama.
 - [ ] T-026 Bonus Docker/CD/observabilidad no iniciado; opcional, fuera del alcance obligatorio.

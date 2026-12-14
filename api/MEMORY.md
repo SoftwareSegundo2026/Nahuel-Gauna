@@ -17,8 +17,8 @@ Se utiliza GitHub Copilot como asistente para analizar la consigna, planificar t
 - La rama inicial `feature/farmacia-initial` se integró en `develop`; posteriormente también se integró la feature de lotes mediante el PR #6.
 - Base inicial: scaffold NestJS 11, configuración TypeORM/PostgreSQL, seis entidades de dominio más Usuario y migración inicial, seed, registro/login JWT, guards de rol, algoritmo FEFO puro, CRUD/listado de medicamentos, filtros, Swagger, validación global, CI y colección HTTP inicial.
 - Verificación base histórica: al inicio pasaban lint/build, 8 unitarias y 4 e2e. La instalación congelada funciona con `pnpm install --frozen-lockfile --ignore-scripts`; el script opcional de `@scarf/scarf` queda explícitamente deshabilitado en `pnpm-workspace.yaml`.
-- El usuario local no puede autenticar contra PostgreSQL (no existe rol `nahuel` y sudo a `postgres` solicita contraseña); por eso se usa PostgreSQL 16 desechable en GitHub Actions para las pruebas reales.
-- El alcance obligatorio de API ya está implementado. El cierre final se considera pendiente hasta que el último CI pase, se revise la protección de `develop` y se entregue el enlace/hash en Classroom.
+- En la verificación local de diciembre de 2026 no hubo una base descartable `*_test` disponible ni se ejecutó `test:postgres`; no usar `farmacia` para esa suite. El workflow configura PostgreSQL 16 descartable en CI, pero cada resultado debe verificarse en Actions para el commit correspondiente.
+- El alcance funcional obligatorio está implementado e integrado en `develop`. El cierre final sigue pendiente hasta verificar el CI más reciente, revisar la protección de `develop` y completar la entrega del enlace/hash en Classroom.
 - Commits de la feature hasta la fecha: SDD `5017e59`, scaffolding `b108570`, modelo/migración `e3342c2`, auth `676de0a`, FEFO `4913cca`, CRUD medicamentos `350703c`, CI `7c9030d`, documentación/requests `4e59431`.
 
 ## Tarea completada: endpoint de lotes
@@ -42,7 +42,7 @@ Se utiliza GitHub Copilot como asistente para analizar la consigna, planificar t
 - Pruebas de ventas: FEFO multi-lote, descuento, receta, falta de stock, fallo de línea posterior sin escrituras, consulta 404 y contratos HTTP/validación. Suite completa aprobada: lint, build, 20 pruebas unitarias y 10 e2e.
 - La persistencia transaccional y concurrencia no se habían ejercitado localmente por falta de rol PostgreSQL `nahuel`; la rama siguiente agrega una suite PostgreSQL dedicada en CI.
 
-## Verificación PostgreSQL en curso
+## Verificación PostgreSQL (registro histórico)
 
 - Confirmado el merge de ventas en `origin/develop` (`cc89538`), actualizado `develop` con fast-forward y creada `feature/farmacia-verificacion-db`.
 - Agregado `test:postgres` con integración contra PostgreSQL real: valida fixture del seed, JWT/roles, rollback total ante fallo posterior y dos ventas concurrentes contra stock insuficiente.
@@ -50,9 +50,17 @@ Se utiliza GitHub Copilot como asistente para analizar la consigna, planificar t
 - Gates locales estándar pasan: lint, build, 20 unitarias y 10 e2e; la compilación TypeScript del proyecto también pasa. No se pudo ejecutar PostgreSQL localmente: `pg_isready` responde, pero falta rol `nahuel` y sudo requiere contraseña. El resultado de la suite DB queda pendiente del job CI.
 - El primer CI del PR #9 pasó `quality`, pero falló `postgres-integration` al crear un CHECK que PostgreSQL validaba contra filas antiguas del seed. Se corrigió con `CHECK (...) NOT VALID`; el segundo commit tuvo 4/4 checks exitosos y el PR #9 se integró en `develop` como `c896db8`.
 
-## Cierre de entrega en curso
+## Cierre de entrega previo (registro histórico)
 
 - En `feature/farmacia-cierre-entrega`, creada desde `develop` actualizado a `c896db8`, se completó el DER Mermaid del README y se aclararon setup, suite PostgreSQL y entrega académica.
 - Se añadió prueba de integración OpenAPI para documentar y verificar las rutas públicas/administrativas; requiere que el próximo CI PostgreSQL la ejecute.
 - Actualizado `tasks.md`: persistencia, seed, auth real y transacción se marcan verificados por CI; T-020/T-024/T-025 permanecen abiertos hasta ejecutar el nuevo caso OpenAPI, revisar la protección de `develop` y confirmar arranque local con configuración disponible.
 - Archivos `.env` reales no están versionados; solo `.env.example` contiene valores de ejemplo. La protección de rama en settings de GitHub no se ha verificado desde la interfaz.
+
+## Cierre CRUD y cobertura RF (diciembre de 2026)
+
+- PR #13 integró en `develop` el CRUD de lotes/obras sociales, la migración de límites de descuento y el contrato de receta opcional. En la revisión del PR se observaron 4/4 checks exitosos.
+- PR #14 integró la cobertura trazable RF-01..RF-06 (incluye búsqueda/paginación y filtros con PostgreSQL, constraints de descuento, venta FEFO exitosa y validación del DTO). La rama pasó localmente lint, build, 29 unitarias y 10 e2e.
+- PR #14 tuvo 4/4 checks exitosos: `quality` y `postgres-integration` tanto en el evento `push` como en `pull_request`; ambos jobs del run de PR terminaron correctamente. La suite PostgreSQL no se ejecutó localmente por falta de una base descartable.
+- Actions mostró advertencias no bloqueantes: `actions/checkout@v4`, `actions/setup-node@v4` y `pnpm/action-setup@v4` declaran runtime Node.js 20, que GitHub está forzando a Node.js 24. Revisar versiones de acciones antes de que venza la compatibilidad; los checks actuales pasaron.
+- Estado de base consultado antes de este cierre: `develop` actualizado al merge del PR #14 (`9b84b0d`). Branch protection y entrega Classroom permanecen como tareas externas no verificadas.

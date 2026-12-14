@@ -35,5 +35,5 @@ Estados: `[ ]` pendiente, `[-]` en curso, `[x]` completada. Cada tarea debe cerr
 - [-] T-022 Colección `.http` actualizada con los flujos CRUD; falta probar manualmente las requests en un cliente HTTP.
 - [x] T-023 Workflow configurado para push y pull request; PR #12 integrado y sus checks reportados exitosos.
 - [-] T-024 `MEMORY.md` actualizado; falta cerrar revisión de secretos y comprobar/configurar manualmente protección requerida de `develop` en GitHub.
-- [-] T-025 Instalación congelada, lint, build, 29 unitarias y 10 e2e pasan localmente; PR #14 tuvo 4/4 checks, incluidos `quality` y `postgres-integration`. Falta CI de esta rama documental, probar arranque local con configuración válida y comprobar protección de rama.
+- [-] T-025 En el SHA integrado `17d750d`, instalación congelada, lint, build, 29 unitarias y 10 e2e pasaron localmente; CI del merge #15 tuvo `quality` y `postgres-integration` verdes. El arranque local y las lecturas básicas se verificaron: `/api`, `/api/medicamentos`, `/api/lotes`, `/api/obras-sociales`, `/docs` y `/docs-json` respondieron 200. No se hicieron escrituras ni integración PostgreSQL local porque la conexión está configurada a `farmacia`, no a una DB descartable. Branch protection sigue sin comprobarse.
 - [ ] T-026 Bonus Docker/CD/observabilidad no iniciado; opcional, fuera del alcance obligatorio.

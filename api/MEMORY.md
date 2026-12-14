@@ -16,9 +16,9 @@ Se utiliza GitHub Copilot como asistente para analizar la consigna, planificar t
 - Inicio: revisión completa de README, DOMINIO, RUBRICA y ENTREGA; ausencia de implementación de farmacia confirmada en el workspace.
 - La rama inicial `feature/farmacia-initial` se integró en `develop`; posteriormente también se integró la feature de lotes mediante el PR #6.
 - Base inicial: scaffold NestJS 11, configuración TypeORM/PostgreSQL, seis entidades de dominio más Usuario y migración inicial, seed, registro/login JWT, guards de rol, algoritmo FEFO puro, CRUD/listado de medicamentos, filtros, Swagger, validación global, CI y colección HTTP inicial.
-- Última verificación local: lint, build, 8 pruebas unitarias y 4 e2e pasan. Instalación congelada funciona con `pnpm install --frozen-lockfile --ignore-scripts`; el script opcional de `@scarf/scarf` queda explícitamente deshabilitado en `pnpm-workspace.yaml`.
-- No se pudo probar la migración/seed contra PostgreSQL: el servidor local responde, pero no existe rol PostgreSQL `nahuel` y la elevación a `postgres` solicita contraseña.
-- La implementación no está terminada: ventas y su transacción integrada, tests por RF completos, verificación DB desde cero y configuración de protección de merge siguen pendientes. No declarar entrega completa hasta cerrar esas tareas.
+- Verificación base histórica: al inicio pasaban lint/build, 8 unitarias y 4 e2e. La instalación congelada funciona con `pnpm install --frozen-lockfile --ignore-scripts`; el script opcional de `@scarf/scarf` queda explícitamente deshabilitado en `pnpm-workspace.yaml`.
+- El usuario local no puede autenticar contra PostgreSQL (no existe rol `nahuel` y sudo a `postgres` solicita contraseña); por eso se usa PostgreSQL 16 desechable en GitHub Actions para las pruebas reales.
+- El alcance obligatorio de API ya está implementado. El cierre final se considera pendiente hasta que el último CI pase, se revise la protección de `develop` y se entregue el enlace/hash en Classroom.
 - Commits de la feature hasta la fecha: SDD `5017e59`, scaffolding `b108570`, modelo/migración `e3342c2`, auth `676de0a`, FEFO `4913cca`, CRUD medicamentos `350703c`, CI `7c9030d`, documentación/requests `4e59431`.
 
 ## Tarea completada: endpoint de lotes
@@ -48,4 +48,11 @@ Se utiliza GitHub Copilot como asistente para analizar la consigna, planificar t
 - Agregado `test:postgres` con integración contra PostgreSQL real: valida fixture del seed, JWT/roles, rollback total ante fallo posterior y dos ventas concurrentes contra stock insuficiente.
 - CI ahora levanta PostgreSQL 16 desechable, aplica migración, ejecuta seed dos veces y corre la suite de integración.
 - Gates locales estándar pasan: lint, build, 20 unitarias y 10 e2e; la compilación TypeScript del proyecto también pasa. No se pudo ejecutar PostgreSQL localmente: `pg_isready` responde, pero falta rol `nahuel` y sudo requiere contraseña. El resultado de la suite DB queda pendiente del job CI.
-- El primer CI del PR #9 pasó el job `quality`, pero falló `postgres-integration` en el test que agregaba un CHECK para forzar error de detalle: PostgreSQL intentó validarlo contra filas antiguas del seed al crear la constraint. Se corrigió usando `CHECK (...) NOT VALID`, que no escanea filas existentes pero sí impide insertar el detalle nuevo; gates locales vuelven a pasar, falta reejecutar el job remoto.
+- El primer CI del PR #9 pasó `quality`, pero falló `postgres-integration` al crear un CHECK que PostgreSQL validaba contra filas antiguas del seed. Se corrigió con `CHECK (...) NOT VALID`; el segundo commit tuvo 4/4 checks exitosos y el PR #9 se integró en `develop` como `c896db8`.
+
+## Cierre de entrega en curso
+
+- En `feature/farmacia-cierre-entrega`, creada desde `develop` actualizado a `c896db8`, se completó el DER Mermaid del README y se aclararon setup, suite PostgreSQL y entrega académica.
+- Se añadió prueba de integración OpenAPI para documentar y verificar las rutas públicas/administrativas; requiere que el próximo CI PostgreSQL la ejecute.
+- Actualizado `tasks.md`: persistencia, seed, auth real y transacción se marcan verificados por CI; T-020/T-024/T-025 permanecen abiertos hasta ejecutar el nuevo caso OpenAPI, revisar la protección de `develop` y confirmar arranque local con configuración disponible.
+- Archivos `.env` reales no están versionados; solo `.env.example` contiene valores de ejemplo. La protección de rama en settings de GitHub no se ha verificado desde la interfaz.

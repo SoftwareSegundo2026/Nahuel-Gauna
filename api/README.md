@@ -21,7 +21,7 @@ NestJS 11, TypeScript estricto, pnpm, TypeORM, PostgreSQL, class-validator/class
 5. Iniciar con `corepack pnpm start:dev`.
 6. API: `http://localhost:3000/api`; Swagger: `http://localhost:3000/docs`.
 
-El seed crea 4 medicamentos con principios activos, 2 lotes por medicamento (uno próximo a vencer), 2 obras sociales y una venta. Para provisionar el administrador, definir `ADMIN_EMAIL` y `ADMIN_PASSWORD` en `.env` antes del seed. El registro HTTP público solo crea usuarios CLIENTE.
+El seed crea 4 medicamentos con principios activos, 2 lotes por medicamento (uno próximo a vencer), 2 obras sociales y 1 venta de ejemplo; es idempotente y se ejecuta dos veces en CI. Para provisionar el administrador, definir `ADMIN_EMAIL` y `ADMIN_PASSWORD` en `.env` antes del seed. El registro HTTP público solo crea usuarios CLIENTE.
 
 ## Migraciones, build y pruebas
 
@@ -32,20 +32,74 @@ El seed crea 4 medicamentos con principios activos, 2 lotes por medicamento (uno
 - `corepack pnpm build`
 - `corepack pnpm test`
 - `corepack pnpm test:e2e`
+- `corepack pnpm test:postgres` (suite real con migración/seed, PostgreSQL y credenciales de ADMIN de prueba)
 
-La suite `corepack pnpm test:postgres` requiere una base PostgreSQL de pruebas con migraciones y seed previos. El workflow de CI levanta PostgreSQL 16 desechable, aplica migraciones, ejecuta el seed dos veces y corre las pruebas de integración de JWT/roles, rollback y concurrencia. Para ejecutarla localmente, definir `DATABASE_URL`, `JWT_SECRET`, `ADMIN_EMAIL` y `ADMIN_PASSWORD`; luego correr `migration:run`, `seed` dos veces y `test:postgres`. No apuntar esta suite a una base con datos de uso real.
+La suite `corepack pnpm test:postgres` requiere una base PostgreSQL descartable con migraciones y seed previos. El workflow de CI levanta PostgreSQL 16, aplica migraciones, ejecuta el seed dos veces y corre las pruebas de integración de OpenAPI, JWT/roles, rollback y concurrencia. Para ejecutarla localmente, definir `DATABASE_URL` (su nombre debe incluir `test`), `JWT_SECRET`, `ADMIN_EMAIL` y `ADMIN_PASSWORD`; luego correr `migration:run`, `seed` dos veces y `test:postgres`. La suite rechaza bases cuyo nombre no incluya `test`. Nunca apuntar las pruebas a una base con datos de uso real.
 
 Las ventas usan FEFO: seleccionan lotes vigentes por fecha de vencimiento ascendente, reparten unidades entre lotes cuando es necesario y bloquean las filas de inventario dentro de una transacción PostgreSQL. Precio, porcentaje aplicado y totales quedan registrados como valores históricos; si una validación o escritura falla, la transacción revierte todo. Las ventas solo se consultan y no tienen endpoints de edición o borrado. Los detalles de contrato y decisiones que completan vacíos de la consigna están en `specs/001-farmacia/spec.md`.
 
-## Esquema inicial
+## Diagrama entidad-relación
 
-- `Medicamento` ↔ `PrincipioActivo`: relación N-N.
-- `Medicamento` → `Lote`: relación 1-N.
-- `Venta` → `DetalleVenta`: relación 1-N.
-- `ObraSocial` → `Venta`: relación 1-N opcional.
-- `Usuario`: credenciales hasheadas y rol ADMIN/CLIENTE.
+```mermaid
+erDiagram
+	MEDICAMENTO {
+		int id PK
+		string nombre
+		decimal precio
+		boolean requiereReceta
+	}
+	PRINCIPIO_ACTIVO {
+		int id PK
+		string nombre UK
+	}
+	MEDICAMENTO_PRINCIPIO_ACTIVO {
+		int medicamento_id PK, FK
+		int principio_activo_id PK, FK
+	}
+	LOTE {
+		int id PK
+		string codigo UK
+		int cantidad
+		date fechaVencimiento
+		decimal costo "interno, no se expone"
+		int medicamentoId FK
+	}
+	OBRA_SOCIAL {
+		int id PK
+		string nombre UK
+		decimal descuento "porcentaje"
+	}
+	VENTA {
+		int id PK
+		datetime fecha
+		decimal subtotal
+		decimal descuentoAplicado "porcentaje histórico"
+		decimal total
+		int obraSocialId FK "opcional"
+	}
+	DETALLE_VENTA {
+		int id PK
+		int cantidad
+		decimal precioUnitario "snapshot histórico"
+		int ventaId FK
+		int loteId FK
+	}
+	USUARIO {
+		int id PK
+		string email UK
+		string password_hash "hash"
+		enum role "ADMIN o CLIENTE"
+	}
 
-El diagrama DER se completará junto con las entidades restantes y endpoints en evolución.
+	MEDICAMENTO ||--o{ LOTE : contiene
+	MEDICAMENTO ||--o{ MEDICAMENTO_PRINCIPIO_ACTIVO : asocia
+	PRINCIPIO_ACTIVO ||--o{ MEDICAMENTO_PRINCIPIO_ACTIVO : integra
+	VENTA ||--|{ DETALLE_VENTA : incluye
+	LOTE ||--o{ DETALLE_VENTA : consumido_en
+	OBRA_SOCIAL o|--o{ VENTA : aplica
+```
+
+La migración inicial materializa estas relaciones en PostgreSQL. Las bajas de medicamentos/lotes/obras sociales referenciados se restringen para conservar el historial de ventas.
 
 ## Endpoints implementados hasta ahora
 
@@ -65,4 +119,8 @@ El diagrama DER se completará junto con las entidades restantes y endpoints en 
 | `POST` | `/api/ventas` | ADMIN | Registra venta, valida receta y aplica FEFO/obra social en una transacción |
 | `GET` | `/api/ventas/:id` | Público | Consulta importes históricos y lotes consumidos |
 
-La respuesta de lotes no expone el costo interno. En el listado, `vencidos=false` (predeterminado) muestra lotes con vencimiento desde hoy; `vencidos=true` muestra los que vencieron antes de hoy, usando la fecha UTC del servidor. La respuesta pública de obras sociales incluye solo `id`, `nombre` y `descuento`; no serializa ventas ni otros datos internos. La migración y el seed se ejecutan y verifican en el job PostgreSQL de CI; todavía no se ha confirmado su resultado en GitHub para esta rama.
+La respuesta de lotes no expone el costo interno. En el listado, `vencidos=false` (predeterminado) muestra lotes con vencimiento desde hoy; `vencidos=true` muestra los que vencieron antes de hoy, usando la fecha UTC del servidor. La respuesta pública de obras sociales incluye solo `id`, `nombre` y `descuento`; no serializa ventas ni otros datos internos. Las ventas se documentan en Swagger junto con DTOs, autenticación y códigos de respuesta. La migración, seed repetible, OpenAPI, autorización, rollback y concurrencia se verifican en el job PostgreSQL de CI.
+
+## CI y entrega
+
+El workflow [farmacia-ci.yml](../.github/workflows/farmacia-ci.yml) ejecuta lint, build, unit tests y e2e; además levanta PostgreSQL 16 para migraciones, seed idempotente y pruebas de integración. Para completar la entrega académica, comprobar en GitHub que la protección de `develop` exige los checks, revisar el hash final de `develop` y entregar el enlace del repositorio en Classroom antes del cierre.

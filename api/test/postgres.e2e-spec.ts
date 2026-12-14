@@ -1,6 +1,7 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as Jest from '@jest/globals';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import request from 'supertest';
 import { DataSource, In, Like, Repository } from 'typeorm';
 import { AppModule } from '../src/app.module';
@@ -45,6 +46,13 @@ Jest.describe('PostgreSQL integration (real migrations and transactions)', () =>
       }).compile();
       app = moduleFixture.createNestApplication();
       app.setGlobalPrefix('api');
+      const swaggerConfig = new DocumentBuilder()
+        .setTitle('Farmacia API test')
+        .setVersion('1.0')
+        .addBearerAuth()
+        .build();
+      const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
+      SwaggerModule.setup('docs', app, swaggerDocument);
       app.useGlobalPipes(
         new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
       );
@@ -114,6 +122,21 @@ Jest.describe('PostgreSQL integration (real migrations and transactions)', () =>
       Jest.expect(await dataSource.getRepository(ObraSocial).count()).toBe(2);
       Jest.expect(await sales.count()).toBe(1);
       Jest.expect(await dataSource.getRepository(PrincipioActivo).count()).toBe(4);
+    });
+
+    Jest.it('publishes the generated OpenAPI contract for all required resources', async () => {
+      const response = await request(app.getHttpServer()).get('/docs-json').expect(200);
+      Jest.expect(response.body.paths).toEqual(
+        Jest.expect.objectContaining({
+          '/api/auth/register': Jest.expect.any(Object),
+          '/api/auth/login': Jest.expect.any(Object),
+          '/api/medicamentos': Jest.expect.any(Object),
+          '/api/lotes': Jest.expect.any(Object),
+          '/api/obras-sociales': Jest.expect.any(Object),
+          '/api/ventas': Jest.expect.any(Object),
+          '/api/ventas/{id}': Jest.expect.any(Object),
+        }),
+      );
     });
 
     Jest.it('enforces real JWT authentication and the ADMIN role', async () => {

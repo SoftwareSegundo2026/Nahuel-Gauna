@@ -8,6 +8,7 @@ import {
   IsInt,
   IsOptional,
   Min,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 
@@ -24,9 +25,10 @@ export class CreateVentaItemDto {
   @Min(1)
   cantidad!: number;
 
-  @ApiProperty({ example: true, description: 'Debe ser true si el medicamento requiere receta' })
+  @ApiPropertyOptional({ example: true, description: 'Debe ser true si el medicamento requiere receta' })
+  @ValidateIf((_item, value: unknown) => value !== undefined)
   @IsBoolean()
-  recetaPresentada!: boolean;
+  recetaPresentada?: boolean;
 }
 
 export class CreateVentaDto {

@@ -53,8 +53,50 @@ GET {{baseUrl}}/lotes?medicamentoId=1&vencidos=false
 ### Listar lotes vencidos
 GET {{baseUrl}}/lotes?vencidos=true
 
+### Consultar lote (ADMIN)
+GET {{baseUrl}}/lotes/1
+
+### Actualizar lote (ADMIN; solo si no fue usado en ventas)
+PUT {{baseUrl}}/lotes/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "cantidad": 120
+}
+
+### Eliminar lote (ADMIN; solo si no fue usado en ventas)
+DELETE {{baseUrl}}/lotes/1
+Authorization: Bearer {{token}}
+
 ### Listar obras sociales (campos públicos)
 GET {{baseUrl}}/obras-sociales
+
+### Crear obra social (ADMIN)
+POST {{baseUrl}}/obras-sociales
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Cobertura de prueba",
+  "descuento": 15
+}
+
+### Consultar obra social
+GET {{baseUrl}}/obras-sociales/1
+
+### Actualizar descuento de obra social (ADMIN; solo ventas nuevas)
+PUT {{baseUrl}}/obras-sociales/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "descuento": 20
+}
+
+### Eliminar obra social (ADMIN; solo si no tiene ventas asociadas)
+DELETE {{baseUrl}}/obras-sociales/1
+Authorization: Bearer {{token}}
 
 ### Crear venta (ADMIN; medicamento y cantidad; la API asigna lotes FEFO)
 POST {{baseUrl}}/ventas
@@ -65,8 +107,7 @@ Content-Type: application/json
   "items": [
     {
       "medicamentoId": 1,
-      "cantidad": 3,
-      "recetaPresentada": false
+      "cantidad": 3
     }
   ],
   "obraSocialId": 1

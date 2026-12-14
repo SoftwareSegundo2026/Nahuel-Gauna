@@ -115,11 +115,20 @@ La migración inicial materializa estas relaciones en PostgreSQL. Las bajas de m
 | `DELETE` | `/api/medicamentos/:id` | ADMIN | Baja; conflicto si existen lotes |
 | `POST` | `/api/lotes` | ADMIN | Alta de lote asociado a medicamento |
 | `GET` | `/api/lotes?medicamentoId=&vencidos=false` | Público | Consulta por medicamento/estado de vencimiento |
+| `GET` | `/api/lotes/:id` | Público | Consulta un lote sin exponer costo |
+| `PUT` | `/api/lotes/:id` | ADMIN | Actualiza lote si no tiene ventas históricas |
+| `DELETE` | `/api/lotes/:id` | ADMIN | Elimina lote si no tiene ventas históricas |
+| `POST` | `/api/obras-sociales` | ADMIN | Crea una cobertura con descuento de 0 a 100% |
 | `GET` | `/api/obras-sociales` | Público | Lista nombre y descuento, sin relaciones internas |
+| `GET` | `/api/obras-sociales/:id` | Público | Consulta una cobertura por ID |
+| `PUT` | `/api/obras-sociales/:id` | ADMIN | Actualiza cobertura para ventas futuras |
+| `DELETE` | `/api/obras-sociales/:id` | ADMIN | Elimina si no está asociada a ventas |
 | `POST` | `/api/ventas` | ADMIN | Registra venta, valida receta y aplica FEFO/obra social en una transacción |
 | `GET` | `/api/ventas/:id` | Público | Consulta importes históricos y lotes consumidos |
 
-La respuesta de lotes no expone el costo interno. En el listado, `vencidos=false` (predeterminado) muestra lotes con vencimiento desde hoy; `vencidos=true` muestra los que vencieron antes de hoy, usando la fecha UTC del servidor. La respuesta pública de obras sociales incluye solo `id`, `nombre` y `descuento`; no serializa ventas ni otros datos internos. Las ventas se documentan en Swagger junto con DTOs, autenticación y códigos de respuesta. La migración, seed repetible, OpenAPI, autorización, rollback y concurrencia se verifican en el job PostgreSQL de CI.
+La respuesta de lotes no expone el costo interno. En el listado, `vencidos=false` (predeterminado) muestra lotes con vencimiento desde hoy; `vencidos=true` muestra los que vencieron antes de hoy, usando la fecha UTC del servidor. Un lote usado en una venta no se puede modificar ni eliminar, para preservar la auditoría. La respuesta pública de obras sociales incluye solo `id`, `nombre` y `descuento`; no serializa ventas ni otros datos internos. Los descuentos admiten valores entre 0 y 100 con hasta dos decimales. Cambiar una obra social afecta ventas futuras; las ventas existentes conservan el porcentaje histórico aplicado. No se puede borrar una obra social referenciada por ventas. El indicador `recetaPresentada` es opcional para medicamentos sin receta; si requiere receta, su omisión o valor falso provoca `400`.
+
+La suite PostgreSQL comprueba migración, seed, OpenAPI, autorización, rollback y concurrencia; los nuevos CRUD y la migración de rango se validan en el job PostgreSQL después de integrar sus cambios.
 
 ## CI y entrega
 

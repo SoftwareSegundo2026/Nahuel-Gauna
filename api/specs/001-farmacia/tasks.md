@@ -20,20 +20,20 @@ Estados: `[ ]` pendiente, `[-]` en curso, `[x]` completada. Cada tarea debe cerr
 - [x] T-011 Implementar registro/login, hash, JWT, guards y roles (RF-01); JWT real y roles probados contra PostgreSQL en CI.
 - [x] T-012 Implementar CRUD de medicamentos y principios activos asociados (RF-02).
 - [x] T-013 Implementar búsqueda, filtro combinado por receta, ordenamiento y paginación (RF-02).
-- [x] T-014 Implementar alta/consulta de lotes y filtros de vencimiento (RF-03).
-- [x] T-015 Implementar listado de obras sociales con salida segura (RF-04).
+- [-] T-014 Implementar CRUD seguro de lotes, filtros de vencimiento y protección del historial (RF-03); falta CI PostgreSQL tras este cambio.
+- [-] T-015 Implementar CRUD de obras sociales, límites de descuento y salida segura (RF-04); falta CI PostgreSQL tras este cambio.
 
 ## Ventas y cobertura
 - [x] T-016 Implementar asignación FEFO y distribución entre lotes; integración en venta con orden determinista.
 - [x] T-017 Implementar transacción y bloqueo pesimista; rollback y concurrencia comprobados en PostgreSQL 16 en CI.
-- [x] T-018 Implementar receta, snapshots de importes, descuento porcentual y redondeo a centavos.
+- [-] T-018 Implementar receta opcional cuando no aplica, snapshots de importes y descuentos 0–100 con redondeo a centavos; validar migración/rango en CI.
 - [x] T-019 Implementar creación y consulta de venta, validaciones y códigos/errores requeridos.
 - [-] T-020 Añadir tests unitarios y e2e mapeados a cada RF; suites pasan y PostgreSQL real ya valida seed/JWT/roles/rollback/concurrencia; ejecutar el nuevo caso OpenAPI con CI de esta rama.
 
 ## Entrega
 - [x] T-021 Documentación técnica, DER, variables y contratos actualizados en README.
-- [x] T-022 Colección `.http` cubre estado, auth, medicamentos, lotes, obras sociales y ventas.
-- [x] T-023 Añadir workflow GitHub Actions para lint/build/test/e2e en push y PR.
+- [-] T-022 Colección `.http` actualizada con los flujos CRUD nuevos; verificar sus requests al integrar.
+- [-] T-023 Workflow ampliado para ejecutar en cada push/PR; PR #12 integrado y los cambios de esta rama aún requieren CI verde.
 - [-] T-024 `MEMORY.md` actualizado y secretos revisados; comprobar/configurar manualmente protección requerida de `develop` en GitHub.
 - [-] T-025 Instalación congelada, lint, build, unit/e2e y PostgreSQL CI verificados; repetir CI tras este cierre y confirmar arranque local de entrega.
 - [ ] T-026 Bonus Docker/CD/observabilidad no iniciado; opcional, fuera del alcance obligatorio.

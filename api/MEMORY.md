@@ -90,3 +90,11 @@ Se utiliza GitHub Copilot como asistente para analizar la consigna, planificar t
 - Ventas: alta y consulta 201/200; FEFO repartió 5 unidades en dos lotes (2+3), aplicó snapshot de descuento 15% y total 4250 sobre subtotal 5000; stock persistido comprobado. Lote vendido y cobertura referenciada rechazaron mutación/baja con 409.
 - Casos límite: receta requerida omitida 400 y stock insuficiente 409. No se hicieron escrituras contra `farmacia`.
 - Se limpiaron en `farmacia_test` los fixtures manuales identificados por prefijos `Manual*`/`MAN-*`. Antes de esa limpieza, `test:postgres` falló únicamente en la aserción seed (esperaba 2 obras sociales y había datos manuales); luego de limpiar, correr seed dos veces y repetir la suite, pasó 14/14. La suite espera el seed mínimo sin fixtures adicionales.
+
+### Cierre final y protección de develop (14 de diciembre de 2026)
+
+- El usuario hizo público el repositorio y se creó el ruleset `Protect develop — PR and CI required`; Settings muestra enforcement `Active`, dirigido únicamente a `develop`, sin bypass actors.
+- Reglas activas verificadas en la configuración: requerir pull request; requerir los status checks de GitHub Actions `quality` y `postgres-integration`; bloquear force-push y restringir borrado. Se dejaron 0 aprobaciones obligatorias para no impedir el flujo individual del proyecto.
+- El PR #17 fue integrado en `develop` mediante el commit `ee4e8c6b604ca02d2e8f322aa6953f291c4f4ff1`. El run #38 de Farmacia API CI finalizó exitosamente para ese SHA, con `quality` y `postgres-integration` verdes.
+- Revisión local de secretos, de alcance acotado: entre los paths versionados que parecían de entorno/credenciales solo aparece `api/.env.example`, con placeholders; `.env` está excluido por `.gitignore`. Una búsqueda de marcadores comunes no reportó otros paths. No se realizó un análisis especializado del historial completo ni se inspeccionó el `.env` ignorado.
+- La evidencia histórica local de gates y pruebas HTTP/PostgreSQL descrita arriba corresponde a la revisión sobre `17d750d` y a la rama posterior con el mismo código de aplicación; no debe atribuirse como ejecución local sobre el merge documental `ee4e8c6`. El CI #38 sí corresponde al merge `ee4e8c6`.

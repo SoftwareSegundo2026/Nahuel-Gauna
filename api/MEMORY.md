@@ -73,3 +73,10 @@ Se utiliza GitHub Copilot como asistente para analizar la consigna, planificar t
 - En una sesión posterior, `corepack pnpm start:dev` inició correctamente; GET a `/api`, `/api/medicamentos`, `/api/lotes`, `/api/obras-sociales`, `/docs` y `/docs-json` respondieron HTTP 200 (11 rutas OpenAPI). Se mantuvo la prueba en modo lectura.
 - El parser `URL` estándar de Node rechazó la forma del `DATABASE_URL`, pero TypeORM/pg sí conectó. Una consulta `SELECT` confirmó solo la identidad de la base (`farmacia`, rol `nahuel`); no se ejecutaron migraciones, seed, pruebas PostgreSQL ni escrituras manuales por seguridad.
 - Corrección explícita del registro anterior: la API sí arranca y las lecturas locales funcionan; el diagnóstico previo de URL no impedía la conexión del driver. Aún falta repetir integración y pruebas CRUD/ventas en una DB descartable `*_test`, no en `farmacia`.
+
+### Ampliación: pruebas con base descartable
+
+- Se creó `farmacia_test` con owner `nahuel`, sin tocar la base `farmacia`. Se aplicaron migraciones y se corrió el seed dos veces; la suite PostgreSQL local pasó 14/14.
+- Para la suite se usó una URI PostgreSQL estándar temporal con el socket local codificado como query; no se modificó `.env`. El primer intento con la URI no estándar de `.env` fue rechazado por el guard `new URL()` de la suite, aunque el driver `pg` sí la aceptaba.
+- API iniciada contra `farmacia_test`; smoke test: seis rutas GET/API/Swagger dieron 200; ADMIN login 201; ciclo de CRUD medicamento 201/200/200/204; búsqueda/paginación 200; CLIENTE recibió 403 al intentar escribir.
+- No se ejecutaron migraciones, seeds ni escrituras contra `farmacia`. El seed muestra una advertencia deprecada de `pg` y la prueba de rollback imprime el error SQL esperado; la suite terminó verde.

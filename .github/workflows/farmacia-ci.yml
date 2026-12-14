@@ -2,13 +2,7 @@ name: Farmacia API CI
 
 on:
   push:
-    paths:
-      - 'api/**'
-      - '.github/workflows/farmacia-ci.yml'
   pull_request:
-    paths:
-      - 'api/**'
-      - '.github/workflows/farmacia-ci.yml'
 
 jobs:
   quality:

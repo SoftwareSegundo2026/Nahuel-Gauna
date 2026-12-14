@@ -64,3 +64,19 @@ Se utiliza GitHub Copilot como asistente para analizar la consigna, planificar t
 - PR #14 tuvo 4/4 checks exitosos: `quality` y `postgres-integration` tanto en el evento `push` como en `pull_request`; ambos jobs del run de PR terminaron correctamente. La suite PostgreSQL no se ejecutó localmente por falta de una base descartable.
 - Actions mostró advertencias no bloqueantes: `actions/checkout@v4`, `actions/setup-node@v4` y `pnpm/action-setup@v4` declaran runtime Node.js 20, que GitHub está forzando a Node.js 24. Revisar versiones de acciones antes de que venza la compatibilidad; los checks actuales pasaron.
 - Estado de base consultado antes de este cierre: `develop` actualizado al merge del PR #14 (`9b84b0d`). Branch protection y entrega Classroom permanecen como tareas externas no verificadas.
+
+## Verificación post-merge (14 de diciembre de 2026)
+
+- El usuario confirmó el merge del PR #15; se actualizó localmente `develop` por fast-forward a `17d750d` y se creó la rama `docs/farmacia-post-merge-verification` desde ese SHA.
+- Para `17d750d`, el run #30 de Farmacia API CI terminó exitosamente con `quality` y `postgres-integration` verdes: https://github.com/SoftwareSegundo2026/Nahuel-Gauna/actions/runs/49278814724.
+- La validación local con pnpm 12.21.0 pasó: instalación congelada, lint, build, 8 suites/29 unit tests y 6 suites/10 e2e.
+- En una sesión posterior, `corepack pnpm start:dev` inició correctamente; GET a `/api`, `/api/medicamentos`, `/api/lotes`, `/api/obras-sociales`, `/docs` y `/docs-json` respondieron HTTP 200 (11 rutas OpenAPI). Se mantuvo la prueba en modo lectura.
+- El parser `URL` estándar de Node rechazó la forma del `DATABASE_URL`, pero TypeORM/pg sí conectó. Una consulta `SELECT` confirmó solo la identidad de la base (`farmacia`, rol `nahuel`); no se ejecutaron migraciones, seed, pruebas PostgreSQL ni escrituras manuales por seguridad.
+- Corrección explícita del registro anterior: la API sí arranca y las lecturas locales funcionan; el diagnóstico previo de URL no impedía la conexión del driver. Aún falta repetir integración y pruebas CRUD/ventas en una DB descartable `*_test`, no en `farmacia`.
+
+### Ampliación: pruebas con base descartable
+
+- Se creó `farmacia_test` con owner `nahuel`, sin tocar la base `farmacia`. Se aplicaron migraciones y se corrió el seed dos veces; la suite PostgreSQL local pasó 14/14.
+- Para la suite se usó una URI PostgreSQL estándar temporal con el socket local codificado como query; no se modificó `.env`. El primer intento con la URI no estándar de `.env` fue rechazado por el guard `new URL()` de la suite, aunque el driver `pg` sí la aceptaba.
+- API iniciada contra `farmacia_test`; smoke test: seis rutas GET/API/Swagger dieron 200; ADMIN login 201; ciclo de CRUD medicamento 201/200/200/204; búsqueda/paginación 200; CLIENTE recibió 403 al intentar escribir.
+- No se ejecutaron migraciones, seeds ni escrituras contra `farmacia`. El seed muestra una advertencia deprecada de `pg` y la prueba de rollback imprime el error SQL esperado; la suite terminó verde.

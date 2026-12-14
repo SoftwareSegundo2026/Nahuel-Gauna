@@ -133,3 +133,12 @@ La suite PostgreSQL contiene comprobaciones de migración/seed, OpenAPI, autoriz
 ## CI y entrega
 
 El workflow [farmacia-ci.yml](../.github/workflows/farmacia-ci.yml) ejecuta instalación congelada, lint, build, unit tests y e2e; además levanta PostgreSQL 16 para migraciones, seed idempotente y pruebas de integración. Como evidencia, el PR #14 terminó con 4/4 checks exitosos: `quality` y `postgres-integration` en `push` y `pull_request` para el commit `4aec821`. Esa evidencia corresponde a ese commit; revisar el run asociado a cualquier commit posterior antes de afirmar que está validado. Para completar la entrega académica, comprobar en GitHub que la protección de `develop` exige ambos jobs, revisar el hash final de `develop` y entregar el enlace del repositorio en Classroom antes del cierre.
+
+### Verificación post-merge (2026-12-14)
+
+- Revisado el merge del PR #15 en `develop`, commit `17d750d` (`Merge pull request #15 from SoftwareSegundo2026/docs/farmacia-final-state`). El [run #30 de Farmacia API CI](https://github.com/SoftwareSegundo2026/Nahuel-Gauna/actions/runs/49278814724) para ese SHA terminó en `Success`: `quality` y `postgres-integration` exitosos.
+- En local, sobre `17d750d`, `corepack pnpm install --frozen-lockfile`, lint, build, 29 pruebas unitarias y 10 e2e finalizaron correctamente.
+- Se creó la base local aislada `farmacia_test`, propiedad de `nahuel`, sin modificar `farmacia`. Se ejecutaron las migraciones, el seed dos veces y `test:postgres`: 14/14 pruebas pasaron. El seed emitió una advertencia deprecada de `pg` no bloqueante; la suite registra como esperado el error SQL de una prueba de rollback.
+- La API arrancó con `DATABASE_URL` temporal dirigida a `farmacia_test` (no se cambió `.env`). GET a `/api`, `/api/medicamentos`, `/api/lotes`, `/api/obras-sociales`, `/docs` y `/docs-json` respondieron 200; OpenAPI publicó 11 rutas.
+- Smoke test HTTP con fixtures descartables: login ADMIN 201, alta/consulta/edición/baja de medicamento 201/200/200/204, búsqueda/paginación 200 y rechazo de escritura para CLIENTE 403. No se hicieron escrituras en `farmacia`.
+- La URI temporal estándar se armó con el socket local en la query (`host=%2Fvar%2Frun%2Fpostgresql`) para que tanto `pg` como el guard de URI de `test:postgres` la aceptaran. Nunca apuntar las migraciones/pruebas destructivas a una base compartida o con datos reales.

@@ -32,8 +32,8 @@ Estados: `[ ]` pendiente, `[-]` en curso, `[x]` completada. Cada tarea debe cerr
 
 ## Entrega
 - [x] T-021 Documentación técnica, DER, variables y contratos actualizados en README.
-- [-] T-022 Colección `.http` actualizada con los flujos CRUD; falta probar manualmente las requests en un cliente HTTP.
+- [x] T-022 Colección `.http` actualizada y flujos probados manualmente en `farmacia_test` con fixtures únicos: auth/roles, CRUD medicamentos/lotes/obras sociales, filtros, venta FEFO/descuento/stock, receta, stock insuficiente e integridad del historial. Resultados detallados en README y MEMORY.
 - [x] T-023 Workflow configurado para push y pull request; PR #12 integrado y sus checks reportados exitosos.
 - [-] T-024 `MEMORY.md` actualizado; falta cerrar revisión de secretos y comprobar/configurar manualmente protección requerida de `develop` en GitHub.
-- [-] T-025 En `17d750d`, instalación congelada, lint, build, 29 unitarias y 10 e2e pasaron localmente; CI del merge #15 tuvo `quality` y `postgres-integration` verdes. En la DB descartable `farmacia_test` pasaron migraciones, seed repetido y 14 pruebas PostgreSQL. API local contra esa DB: GET de API/Swagger 200, login ADMIN 201, CRUD de medicamento 201/200/200/204, búsqueda/paginación 200 y escritura CLIENTE rechazada con 403. La base `farmacia` no fue modificada. Branch protection sigue sin comprobarse.
+- [-] T-025 En `17d750d`, instalación congelada, lint, build, 29 unitarias y 10 e2e pasaron localmente; CI del merge #15 tuvo `quality` y `postgres-integration` verdes. En `farmacia_test` pasaron migraciones, seed repetido y 14 pruebas PostgreSQL. API local: rutas de API/Swagger 200 y flujos manuales auth/roles, CRUD, filtros, FEFO, receta, stock y protección de historial aprobados. La base `farmacia` no fue modificada. Branch protection sigue sin comprobarse.
 - [ ] T-026 Bonus Docker/CD/observabilidad no iniciado; opcional, fuera del alcance obligatorio.

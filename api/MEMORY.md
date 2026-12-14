@@ -72,7 +72,7 @@ Se utiliza GitHub Copilot como asistente para analizar la consigna, planificar t
 - La validación local con pnpm 12.21.0 pasó: instalación congelada, lint, build, 8 suites/29 unit tests y 6 suites/10 e2e.
 - En una sesión posterior, `corepack pnpm start:dev` inició correctamente; GET a `/api`, `/api/medicamentos`, `/api/lotes`, `/api/obras-sociales`, `/docs` y `/docs-json` respondieron HTTP 200 (11 rutas OpenAPI). Se mantuvo la prueba en modo lectura.
 - El parser `URL` estándar de Node rechazó la forma del `DATABASE_URL`, pero TypeORM/pg sí conectó. Una consulta `SELECT` confirmó solo la identidad de la base (`farmacia`, rol `nahuel`); no se ejecutaron migraciones, seed, pruebas PostgreSQL ni escrituras manuales por seguridad.
-- Corrección explícita del registro anterior: la API sí arranca y las lecturas locales funcionan; el diagnóstico previo de URL no impedía la conexión del driver. Aún falta repetir integración y pruebas CRUD/ventas en una DB descartable `*_test`, no en `farmacia`.
+- Corrección explícita del registro anterior: la API sí arranca y las lecturas locales funcionan; el diagnóstico previo de URL no impedía la conexión del driver. La integración y el smoke CRUD/ventas se completaron después únicamente en una DB descartable `*_test`, no en `farmacia`.
 
 ### Ampliación: pruebas con base descartable
 
@@ -80,3 +80,13 @@ Se utiliza GitHub Copilot como asistente para analizar la consigna, planificar t
 - Para la suite se usó una URI PostgreSQL estándar temporal con el socket local codificado como query; no se modificó `.env`. El primer intento con la URI no estándar de `.env` fue rechazado por el guard `new URL()` de la suite, aunque el driver `pg` sí la aceptaba.
 - API iniciada contra `farmacia_test`; smoke test: seis rutas GET/API/Swagger dieron 200; ADMIN login 201; ciclo de CRUD medicamento 201/200/200/204; búsqueda/paginación 200; CLIENTE recibió 403 al intentar escribir.
 - No se ejecutaron migraciones, seeds ni escrituras contra `farmacia`. El seed muestra una advertencia deprecada de `pg` y la prueba de rollback imprime el error SQL esperado; la suite terminó verde.
+
+### Verificación manual de flujos HTTP (14 de diciembre de 2026)
+
+- Se recorrieron manualmente los flujos principales descritos en `requests.http`, sustituyendo correos/IDs estáticos por fixtures únicos en `farmacia_test`.
+- Auth/roles: login ADMIN y registro CLIENTE 201; escritura anónima 401 y de CLIENTE 403.
+- Lotes: alta, detalle, edición y baja de lote no vendido; filtros vencido/no vencido; costo interno ausente de la respuesta.
+- Obras sociales: alta/listado/detalle/edición/baja de cobertura no referenciada; descuento fuera de rango 400.
+- Ventas: alta y consulta 201/200; FEFO repartió 5 unidades en dos lotes (2+3), aplicó snapshot de descuento 15% y total 4250 sobre subtotal 5000; stock persistido comprobado. Lote vendido y cobertura referenciada rechazaron mutación/baja con 409.
+- Casos límite: receta requerida omitida 400 y stock insuficiente 409. No se hicieron escrituras contra `farmacia`.
+- Se limpiaron en `farmacia_test` los fixtures manuales identificados por prefijos `Manual*`/`MAN-*`. Antes de esa limpieza, `test:postgres` falló únicamente en la aserción seed (esperaba 2 obras sociales y había datos manuales); luego de limpiar, correr seed dos veces y repetir la suite, pasó 14/14. La suite espera el seed mínimo sin fixtures adicionales.

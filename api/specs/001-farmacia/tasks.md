@@ -28,7 +28,7 @@ Estados: `[ ]` pendiente, `[-]` en curso, `[x]` completada. Cada tarea debe cerr
 - [x] T-017 Implementar transacción y bloqueo pesimista; rollback y concurrencia comprobados en PostgreSQL 16 en CI.
 - [-] T-018 Implementar receta opcional cuando no aplica, snapshots de importes y descuentos 0–100 con redondeo a centavos; validar migración/rango en CI.
 - [x] T-019 Implementar creación y consulta de venta, validaciones y códigos/errores requeridos.
-- [-] T-020 Añadir tests unitarios y e2e mapeados a cada RF; suites pasan y PostgreSQL real ya valida seed/JWT/roles/rollback/concurrencia; ejecutar el nuevo caso OpenAPI con CI de esta rama.
+- [-] T-020 Añadir tests unitarios y e2e mapeados a cada RF; se agregaron pruebas PostgreSQL de búsqueda/paginación, filtros, límites CHECK, venta FEFO exitosa y se concretó la matriz con nombres de pruebas. Gates unit/e2e locales pasan; ejecutar la suite PostgreSQL y confirmar CI de esta rama antes de cerrar.
 
 ## Entrega
 - [x] T-021 Documentación técnica, DER, variables y contratos actualizados en README.

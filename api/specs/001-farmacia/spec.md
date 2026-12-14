@@ -108,12 +108,12 @@ La entrega funcional queda terminada cuando:
 
 | Requisito | Unitarias mínimas | E2E mínimas |
 |---|---|---|
-| RF-01 | hash/token/roles | registro, login y acceso denegado |
-| RF-02 | reglas/filtros del servicio | CRUD, búsqueda/paginación y códigos |
-| RF-03 | filtros/validación de inventario y reglas de edición | CRUD, filtros, privacidad y referencias históricas |
-| RF-04 | cálculo/rango/serialización de descuento | CRUD, límites de descuento, listado sin campos sensibles e historial |
-| RF-05 | FEFO/descuento/rollback | venta válida, falta de stock y atomicidad |
-| RF-06 | validación/serialización de DTO | prefijo, validaciones y contrato Swagger |
+| RF-01 | `AuthService registers new accounts as CLIENTE with a hashed password` (`src/auth/auth.service.spec.ts`) | `enforces real JWT authentication and the ADMIN role` (`test/postgres.e2e-spec.ts`): hash persistido, CLIENTE, rechazo de rol enviado y 401/403 |
+| RF-02 | `maps medicines and pagination metadata to the response DTO` (`src/domain/medicamentos/medicamentos.service.spec.ts`) | `searches and paginates persisted medicines through the HTTP contract` (`test/postgres.e2e-spec.ts`) |
+| RF-03 | `lists lots using the UTC calendar date and omits internal costs` (`src/domain/lotes/lotes.service.spec.ts`) | `filters persisted lots by medicine and expiration date` y `creates and updates lots using ADMIN authentication and rejects a client` (`test/postgres.e2e-spec.ts`) |
+| RF-04 | `returns only public fields for each health fund` y `creates and updates a health fund with a normalized discount` (`src/domain/obras-sociales/obras-sociales.service.spec.ts`) | `validates health fund discount bounds and persists valid CRUD operations`, `enforces discount range constraints directly in PostgreSQL` e historial (`test/postgres.e2e-spec.ts`) |
+| RF-05 | `creates a FEFO sale, splitting quantity and applying the health fund discount` (`src/domain/ventas/ventas.service.spec.ts`) | `persists a successful FEFO sale with split lots, discount and stock changes`, rollback y concurrencia (`test/postgres.e2e-spec.ts`) |
+| RF-06 | `accepts a sale line without recetaPresentada`, `accepts a boolean prescription flag and rejects non-boolean values` y `rejects duplicate medicine lines and non-positive quantities` (`src/domain/ventas/dto/create-venta.dto.spec.ts`) | `publishes the generated OpenAPI contract for all required resources` (`test/postgres.e2e-spec.ts`), incluye prefijo, seguridad y esquema de receta opcional |
 
 ## Fuera de alcance inicial
 

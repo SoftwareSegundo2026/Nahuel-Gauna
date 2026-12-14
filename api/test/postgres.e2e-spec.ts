@@ -31,7 +31,12 @@ Jest.describe('PostgreSQL integration (real migrations and transactions)', () =>
       if (!process.env.DATABASE_URL) {
         throw new Error('DATABASE_URL es obligatorio para la suite PostgreSQL de integración');
       }
-      const databaseName = new URL(process.env.DATABASE_URL).pathname.toLowerCase();
+      let databaseName: string;
+      try {
+        databaseName = new URL(process.env.DATABASE_URL).pathname.toLowerCase();
+      } catch {
+        throw new Error('DATABASE_URL debe ser una URI válida de PostgreSQL para la suite de integración');
+      }
       if (!databaseName.includes('test')) {
         throw new Error('La suite PostgreSQL solo puede ejecutarse contra una base cuyo nombre incluya test');
       }
@@ -131,6 +136,7 @@ Jest.describe('PostgreSQL integration (real migrations and transactions)', () =>
             .where('medicamento_id IN (:...medicineIds)', { medicineIds })
             .execute();
         }
+          await dataSource.getRepository(PrincipioActivo).delete({ nombre: Like(`${testPrefix}-%`) });
 
         await medicines.delete({ nombre: Like(`${testPrefix}-%`) });
         await users.delete({ email: `${testPrefix.toLowerCase()}@example.com` });
@@ -149,7 +155,11 @@ Jest.describe('PostgreSQL integration (real migrations and transactions)', () =>
       Jest.expect(await lots.countBy({ codigo: Like('SEED-%') })).toBe(8);
       Jest.expect(await dataSource.getRepository(ObraSocial).count()).toBe(2);
       Jest.expect(await sales.count()).toBe(1);
-      Jest.expect(await dataSource.getRepository(PrincipioActivo).count()).toBe(4);
+      Jest.expect(
+        await dataSource.getRepository(PrincipioActivo).countBy({
+          nombre: In(['Paracetamol', 'Ibuprofeno', 'Amoxicilina', 'Loratadina']),
+        }),
+      ).toBe(4);
     });
 
     Jest.it('publishes the generated OpenAPI contract for all required resources', async () => {
@@ -176,6 +186,65 @@ Jest.describe('PostgreSQL integration (real migrations and transactions)', () =>
         }),
       );
       Jest.expect(response.body.paths['/api/obras-sociales'].post).toBeDefined();
+      const ventaItemSchema = response.body.components.schemas.CreateVentaItemDto;
+      Jest.expect(ventaItemSchema.properties.recetaPresentada.type).toBe('boolean');
+      Jest.expect(ventaItemSchema.required ?? []).not.toContain('recetaPresentada');
+      Jest.expect(response.body.paths['/api/medicamentos'].post.security).toEqual([
+        { bearer: [] },
+      ]);
+    });
+
+    Jest.it('searches and paginates persisted medicines through the HTTP contract', async () => {
+      const catalogPrefix = `${testPrefix}-CATALOG`;
+      for (const suffix of ['ALPHA', 'BETA']) {
+        await request(app.getHttpServer())
+          .post('/api/medicamentos')
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({
+            nombre: `${catalogPrefix}-${suffix}`,
+            precio: 10,
+            requiereReceta: false,
+            principiosActivos: [`${catalogPrefix}-${suffix}-ACTIVE`],
+          })
+          .expect(201);
+      }
+
+      const firstPage = await request(app.getHttpServer())
+        .get('/api/medicamentos')
+        .query({ buscar: catalogPrefix, requiereReceta: false, page: 1, limit: 1, ordenarPor: 'nombre' })
+        .expect(200);
+      const secondPage = await request(app.getHttpServer())
+        .get('/api/medicamentos')
+        .query({ buscar: catalogPrefix, requiereReceta: false, page: 2, limit: 1, ordenarPor: 'nombre' })
+        .expect(200);
+
+      Jest.expect(firstPage.body).toMatchObject({ total: 2, page: 1, limit: 1 });
+      Jest.expect(secondPage.body).toMatchObject({ total: 2, page: 2, limit: 1 });
+      Jest.expect(firstPage.body.items[0].nombre).toBe(`${catalogPrefix}-ALPHA`);
+      Jest.expect(secondPage.body.items[0].nombre).toBe(`${catalogPrefix}-BETA`);
+    });
+
+    Jest.it('filters persisted lots by medicine and expiration date', async () => {
+      const medicine = await createMedicine(0);
+      await createLot(medicine, 'FILTER-EXPIRED', 1, -2);
+      await createLot(medicine, 'FILTER-CURRENT', 2, 20);
+
+      const expired = await request(app.getHttpServer())
+        .get('/api/lotes')
+        .query({ medicamentoId: medicine.id, vencidos: true })
+        .expect(200);
+      const current = await request(app.getHttpServer())
+        .get('/api/lotes')
+        .query({ medicamentoId: medicine.id, vencidos: false })
+        .expect(200);
+
+      Jest.expect(expired.body.map((lot: { codigo: string }) => lot.codigo)).toEqual([
+        `${testPrefix}-FILTER-EXPIRED`,
+      ]);
+      Jest.expect(current.body.map((lot: { codigo: string }) => lot.codigo)).toEqual([
+        `${testPrefix}-FILTER-CURRENT`,
+      ]);
+      Jest.expect([...expired.body, ...current.body].every((lot: object) => !('costo' in lot))).toBe(true);
     });
 
     Jest.it('creates and updates lots using ADMIN authentication and rejects a client', async () => {
@@ -277,6 +346,60 @@ Jest.describe('PostgreSQL integration (real migrations and transactions)', () =>
       Jest.expect(await healthFunds.findOneBy({ id: fundId })).toBeNull();
     });
 
+    Jest.it('enforces discount range constraints directly in PostgreSQL', async () => {
+      for (const [suffix, discount] of [
+        ['FUND-LOW', -0.01],
+        ['FUND-HIGH', 100.01],
+      ] as const) {
+        await expect(
+          dataSource.query(
+            'INSERT INTO "obras_sociales" ("nombre", "descuento") VALUES ($1, $2)',
+            [`${testPrefix}-DB-INVALID-${suffix}`, discount],
+          ),
+        ).rejects.toMatchObject({ driverError: { code: '23514' } });
+      }
+      for (const discount of [-0.01, 100.01]) {
+        await expect(
+          dataSource.query(
+            'INSERT INTO "ventas" ("subtotal", "descuentoAplicado", "total") VALUES ($1, $2, $3)',
+            ['10.00', discount, '0.00'],
+          ),
+        ).rejects.toMatchObject({ driverError: { code: '23514' } });
+      }
+    });
+
+    Jest.it('persists a successful FEFO sale with split lots, discount and stock changes', async () => {
+      const medicine = await createMedicine(0);
+      const firstLot = await createLot(medicine, 'SUCCESS-FEFO-FIRST', 2, 5);
+      const secondLot = await createLot(medicine, 'SUCCESS-FEFO-SECOND', 5, 25);
+      const fund = await healthFunds.save(
+        healthFunds.create({ nombre: `${testPrefix}-SUCCESS-FEFO-FUND`, descuento: '12.50' }),
+      );
+
+      const response = await request(app.getHttpServer())
+        .post('/api/ventas')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ items: [{ medicamentoId: medicine.id, cantidad: 5 }], obraSocialId: fund.id })
+        .expect(201);
+
+      Jest.expect(response.body).toMatchObject({
+        subtotal: '50.00',
+        descuentoAplicado: '12.50',
+        total: '43.75',
+        obraSocialId: fund.id,
+      });
+      Jest.expect(response.body.detalles.map((detail: { loteId: number; cantidad: number }) => ({
+        loteId: detail.loteId,
+        cantidad: detail.cantidad,
+      }))).toEqual([
+        { loteId: firstLot.id, cantidad: 2 },
+        { loteId: secondLot.id, cantidad: 3 },
+      ]);
+      Jest.expect((await lots.findOneByOrFail({ id: firstLot.id })).cantidad).toBe(0);
+      Jest.expect((await lots.findOneByOrFail({ id: secondLot.id })).cantidad).toBe(2);
+      Jest.expect(await details.countBy({ venta: { id: response.body.id } })).toBe(2);
+    });
+
     Jest.it('allows omitting recetaPresentada only for medicines that do not require a prescription', async () => {
       const medicine = await createMedicine(0);
       await createLot(medicine, 'OPTIONAL-PRESCRIPTION', 2);
@@ -303,6 +426,23 @@ Jest.describe('PostgreSQL integration (real migrations and transactions)', () =>
 
     Jest.it('enforces real JWT authentication and the ADMIN role', async () => {
       const medicine = await createMedicine(0);
+      await request(app.getHttpServer())
+        .post('/api/auth/register')
+        .send({
+          email: `${testPrefix.toLowerCase()}-role@example.com`,
+          password: 'integration-test-password',
+          role: 'ADMIN',
+        })
+        .expect(400);
+
+      const registeredClient = await users
+        .createQueryBuilder('usuario')
+        .addSelect('usuario.passwordHash')
+        .where('usuario.email = :email', { email: `${testPrefix.toLowerCase()}@example.com` })
+        .getOneOrFail();
+      Jest.expect(registeredClient.passwordHash).not.toBe('integration-test-password');
+      Jest.expect(registeredClient.role).toBe('CLIENTE');
+
       await request(app.getHttpServer())
         .post('/api/lotes')
         .send({
@@ -422,12 +562,13 @@ Jest.describe('PostgreSQL integration (real migrations and transactions)', () =>
       medicine: Medicamento,
       suffix: string,
       quantity: number,
+      expiryDays = 30,
     ): Promise<Lote> {
       return lots.save(
         lots.create({
           codigo: `${testPrefix}-${suffix}`,
           cantidad: quantity,
-          fechaVencimiento: futureDate(30),
+          fechaVencimiento: futureDate(expiryDays),
           costo: '1.00',
           medicamento: medicine,
         }),

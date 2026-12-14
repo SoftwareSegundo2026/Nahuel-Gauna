@@ -25,6 +25,7 @@ Jest.describe('PostgreSQL integration (real migrations and transactions)', () =>
     let sales: Repository<Venta>;
     let details: Repository<DetalleVenta>;
     let users: Repository<Usuario>;
+    let healthFunds: Repository<ObraSocial>;
 
     Jest.beforeAll(async () => {
       if (!process.env.DATABASE_URL) {
@@ -64,6 +65,7 @@ Jest.describe('PostgreSQL integration (real migrations and transactions)', () =>
       sales = dataSource.getRepository(Venta);
       details = dataSource.getRepository(DetalleVenta);
       users = dataSource.getRepository(Usuario);
+      healthFunds = dataSource.getRepository(ObraSocial);
 
       const adminLogin = await request(app.getHttpServer())
         .post('/api/auth/login')
@@ -88,6 +90,8 @@ Jest.describe('PostgreSQL integration (real migrations and transactions)', () =>
 
     Jest.afterAll(async () => {
       if (dataSource?.isInitialized) {
+        const testHealthFunds = await healthFunds.find({ where: { nombre: Like(`${testPrefix}-%`) } });
+        const healthFundIds = testHealthFunds.map((fund) => fund.id);
         const testLots = await lots.find({ where: { codigo: Like(`${testPrefix}-%`) } });
         const lotIds = testLots.map((lot) => lot.id);
         if (lotIds.length > 0) {
@@ -102,6 +106,30 @@ Jest.describe('PostgreSQL integration (real migrations and transactions)', () =>
           }
           await details.delete({ lote: { id: In(lotIds) } });
           await lots.delete({ id: In(lotIds) });
+        }
+
+        if (healthFundIds.length > 0) {
+          const remainingFundSales = await sales.find({
+            where: { obraSocial: { id: In(healthFundIds) } },
+            relations: { detalles: true },
+          });
+          const saleIds = remainingFundSales.map((sale) => sale.id);
+          if (saleIds.length > 0) {
+            await details.delete({ venta: { id: In(saleIds) } });
+            await sales.delete({ id: In(saleIds) });
+          }
+          await healthFunds.delete({ id: In(healthFundIds) });
+        }
+
+        const testMedicines = await medicines.find({ where: { nombre: Like(`${testPrefix}-%`) } });
+        const medicineIds = testMedicines.map((medicine) => medicine.id);
+        if (medicineIds.length > 0) {
+          await dataSource
+            .createQueryBuilder()
+            .delete()
+            .from('medicamentos_principios_activos')
+            .where('medicamento_id IN (:...medicineIds)', { medicineIds })
+            .execute();
         }
 
         await medicines.delete({ nombre: Like(`${testPrefix}-%`) });
@@ -132,11 +160,145 @@ Jest.describe('PostgreSQL integration (real migrations and transactions)', () =>
           '/api/auth/login': Jest.expect.any(Object),
           '/api/medicamentos': Jest.expect.any(Object),
           '/api/lotes': Jest.expect.any(Object),
+          '/api/lotes/{id}': Jest.expect.objectContaining({
+            get: Jest.expect.any(Object),
+            put: Jest.expect.any(Object),
+            delete: Jest.expect.any(Object),
+          }),
           '/api/obras-sociales': Jest.expect.any(Object),
+          '/api/obras-sociales/{id}': Jest.expect.objectContaining({
+            get: Jest.expect.any(Object),
+            put: Jest.expect.any(Object),
+            delete: Jest.expect.any(Object),
+          }),
           '/api/ventas': Jest.expect.any(Object),
           '/api/ventas/{id}': Jest.expect.any(Object),
         }),
       );
+      Jest.expect(response.body.paths['/api/obras-sociales'].post).toBeDefined();
+    });
+
+    Jest.it('creates and updates lots using ADMIN authentication and rejects a client', async () => {
+      const medicine = await createMedicine(0);
+      const payload = {
+        medicamentoId: medicine.id,
+        codigo: `${testPrefix}-CRUD-LOT`,
+        cantidad: 4,
+        fechaVencimiento: futureDate(50),
+        costo: 2,
+      };
+      await request(app.getHttpServer()).post('/api/lotes').set('Authorization', `Bearer ${clientToken}`).send(payload).expect(403);
+      const created = await request(app.getHttpServer())
+        .post('/api/lotes')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send(payload)
+        .expect(201);
+      const lotId = Number(created.body.id);
+      await request(app.getHttpServer()).get(`/api/lotes/${lotId}`).expect(200).expect(({ body }) => Jest.expect(body).not.toHaveProperty('costo'));
+      await request(app.getHttpServer())
+        .put(`/api/lotes/${lotId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ cantidad: 8 })
+        .expect(200)
+        .expect(({ body }) => Jest.expect(body.cantidad).toBe(8));
+      await request(app.getHttpServer()).delete(`/api/lotes/${lotId}`).set('Authorization', `Bearer ${adminToken}`).expect(204);
+      Jest.expect(await lots.findOneBy({ id: lotId })).toBeNull();
+    });
+
+    Jest.it('protects lots and health funds referenced by sales from mutation/deletion', async () => {
+      const medicine = await createMedicine(0);
+      const lot = await createLot(medicine, 'HISTORY', 2);
+      const fund = await healthFunds.save(healthFunds.create({ nombre: `${testPrefix}-FUND`, descuento: '10.00' }));
+      await request(app.getHttpServer())
+        .post('/api/ventas')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ items: [{ medicamentoId: medicine.id, cantidad: 1 }], obraSocialId: fund.id })
+        .expect(201);
+      await request(app.getHttpServer())
+        .put(`/api/lotes/${lot.id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ cantidad: 100 })
+        .expect(409);
+      const afterSale = await request(app.getHttpServer())
+        .get(`/api/ventas/${(await sales.findOneByOrFail({ obraSocial: { id: fund.id } })).id}`)
+        .expect(200);
+      Jest.expect(afterSale.body.detalles[0].cantidad).toBe(1);
+      await request(app.getHttpServer())
+        .delete(`/api/lotes/${lot.id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .expect(409);
+      await request(app.getHttpServer())
+        .delete(`/api/obras-sociales/${fund.id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .expect(409);
+      await request(app.getHttpServer())
+        .put(`/api/obras-sociales/${fund.id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ descuento: 25 })
+        .expect(200);
+      const oldSale = await sales.findOne({ where: { obraSocial: { id: fund.id } } });
+      Jest.expect(oldSale?.descuentoAplicado).toBe('10.00');
+    });
+
+    Jest.it('validates health fund discount bounds and persists valid CRUD operations', async () => {
+      const invalid = await request(app.getHttpServer())
+        .post('/api/obras-sociales')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ nombre: `${testPrefix}-INVALID`, descuento: 100.01 })
+        .expect(400);
+      Jest.expect(invalid.body).toBeDefined();
+      await request(app.getHttpServer())
+        .post('/api/obras-sociales')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ nombre: `${testPrefix}-INVALID-NEGATIVE`, descuento: -0.01 })
+        .expect(400);
+      await request(app.getHttpServer())
+        .post('/api/obras-sociales')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ nombre: `${testPrefix}-INVALID-PRECISION`, descuento: 1.001 })
+        .expect(400);
+
+      const created = await request(app.getHttpServer())
+        .post('/api/obras-sociales')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ nombre: `${testPrefix}-FUND-CRUD`, descuento: 0 })
+        .expect(201);
+      const fundId = Number(created.body.id);
+      await request(app.getHttpServer()).get(`/api/obras-sociales/${fundId}`).expect(200).expect(({ body }) => {
+        Jest.expect(Object.keys(body).sort()).toEqual(['descuento', 'id', 'nombre']);
+      });
+      await request(app.getHttpServer())
+        .put(`/api/obras-sociales/${fundId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ descuento: 100 })
+        .expect(200)
+        .expect(({ body }) => Jest.expect(body.descuento).toBe('100.00'));
+      await request(app.getHttpServer()).delete(`/api/obras-sociales/${fundId}`).set('Authorization', `Bearer ${adminToken}`).expect(204);
+      Jest.expect(await healthFunds.findOneBy({ id: fundId })).toBeNull();
+    });
+
+    Jest.it('allows omitting recetaPresentada only for medicines that do not require a prescription', async () => {
+      const medicine = await createMedicine(0);
+      await createLot(medicine, 'OPTIONAL-PRESCRIPTION', 2);
+      await request(app.getHttpServer())
+        .post('/api/ventas')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ items: [{ medicamentoId: medicine.id, cantidad: 1 }] })
+        .expect(201);
+
+      const prescriptionMedicine = await medicines.save(
+        medicines.create({
+          nombre: `${testPrefix}-PRESCRIPTION`,
+          precio: '10.00',
+          requiereReceta: true,
+        }),
+      );
+      await createLot(prescriptionMedicine, 'REQUIRES-PRESCRIPTION', 2);
+      await request(app.getHttpServer())
+        .post('/api/ventas')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ items: [{ medicamentoId: prescriptionMedicine.id, cantidad: 1 }] })
+        .expect(400);
     });
 
     Jest.it('enforces real JWT authentication and the ADMIN role', async () => {

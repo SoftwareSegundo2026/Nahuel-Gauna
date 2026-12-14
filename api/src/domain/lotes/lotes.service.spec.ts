@@ -12,8 +12,13 @@ describe('LotesService', () => {
   const repository = {
     findMedicine: jest.fn(),
     findByCode: jest.fn(),
+    findById: jest.fn(),
+    hasSales: jest.fn(),
     create: jest.fn((input: Partial<Lote>) => Object.assign(new Lote(), input)),
     save: jest.fn(),
+    saveIfUnreferenced: jest.fn(),
+    deleteIfUnreferenced: jest.fn(),
+    delete: jest.fn(),
     list: jest.fn(),
   };
 
@@ -126,5 +131,43 @@ describe('LotesService', () => {
     const query = Object.assign(new ListLotesQueryDto(), { medicamentoId: 101 });
     await expect(service.list(query)).rejects.toBeInstanceOf(NotFoundException);
     expect(repository.list).not.toHaveBeenCalled();
+  });
+
+  it('updates an unreferenced lot and keeps cost private', async () => {
+    const medicine = Object.assign(new Medicamento(), { id: 4 });
+    const lote = Object.assign(new Lote(), {
+      id: 9,
+      codigo: 'OLD-CODE',
+      cantidad: 10,
+      fechaVencimiento: '2027-10-25',
+      costo: '5.00',
+      medicamento: medicine,
+    });
+    repository.findById.mockResolvedValue(lote);
+    repository.findMedicine.mockResolvedValue(medicine);
+    repository.findByCode.mockResolvedValue(null);
+    repository.saveIfUnreferenced.mockResolvedValue('saved');
+
+    const result = await service.update(9, { cantidad: 12, costo: 6.5 });
+
+    expect(result).toMatchObject({ cantidad: 12 });
+    expect(result).not.toHaveProperty('costo');
+    expect(lote.costo).toBe('6.50');
+  });
+
+  it('rejects modifying or deleting a lot referenced by sale history', async () => {
+    const lote = Object.assign(new Lote(), {
+      id: 9,
+      codigo: 'SOLD',
+      medicamento: Object.assign(new Medicamento(), { id: 4 }),
+    });
+    repository.findById.mockResolvedValue(lote);
+    repository.saveIfUnreferenced.mockResolvedValue('referenced');
+    repository.deleteIfUnreferenced.mockResolvedValue('referenced');
+
+    await expect(service.update(9, { cantidad: 1 })).rejects.toBeInstanceOf(ConflictException);
+    await expect(service.remove(9)).rejects.toBeInstanceOf(ConflictException);
+    expect(repository.saveIfUnreferenced).toHaveBeenCalledTimes(1);
+    expect(repository.deleteIfUnreferenced).toHaveBeenCalledTimes(1);
   });
 });

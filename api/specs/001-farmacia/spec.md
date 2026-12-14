@@ -1,6 +1,6 @@
 # Especificación — API de Farmacia
 
-**Estado:** borrador aprobado para implementación inicial  
+**Estado:** alcance de cierre actualizado; implementación y verificación de CI en curso
 **Dominio asignado:** Farmacia (`Programacion-Final/DOMINIO.md`)  
 **Ubicación de la aplicación:** `/api` en la raíz del repositorio.
 
@@ -13,9 +13,9 @@ Construir una API REST para administrar medicamentos, lotes, obras sociales y ve
 1. El registro público crea exclusivamente usuarios `CLIENTE`. No acepta el rol en el payload. Los usuarios `ADMIN` se provisionan mediante configuración/seed controlado, nunca mediante registro público.
 2. Las rutas de escritura del negocio (`medicamentos`, `lotes`, `ventas` y administración) requieren JWT `ADMIN`, de acuerdo con la nota del dominio. Registro y login son excepciones públicas necesarias para autenticación.
 3. `POST /api/ventas` recibe cada medicamento y cantidad; no recibe `loteId`. El servidor selecciona lotes vigentes con stock por fecha de vencimiento ascendente (FEFO) y crea un detalle por lote consumido. Puede repartir la cantidad solicitada entre varios lotes. Si el stock total vigente es insuficiente, rechaza toda la operación.
-4. Cada línea de solicitud de venta incluye `recetaPresentada`. Solo es obligatoria y debe ser `true` para medicamentos con `requiereReceta=true`; de lo contrario se responde `400 Bad Request`. No se guarda ni transmite el documento clínico.
+4. `recetaPresentada` es opcional para medicamentos sin receta; si se omite o es `false` para un medicamento con `requiereReceta=true`, se responde `400 Bad Request`. Si se incluye, debe ser booleano. No se guarda ni transmite el documento clínico.
 5. El precio de venta se toma de `Medicamento.precio`; `Lote.costo` es costo interno y no se expone en respuestas públicas. `ObraSocial.descuento` se interpreta como porcentaje entre 0 y 100 aplicado al subtotal. Se persisten subtotal, porcentaje aplicado y total para conservar el historial; importes monetarios se redondean a dos decimales.
-6. Medicamentos tienen CRUD completo. Lotes tienen alta y consulta según rutas mínimas; obras sociales, listado; ventas, alta y consulta histórica, sin edición ni borrado.
+6. Medicamentos, lotes y obras sociales tienen CRUD para cubrir el requisito general de entidades principales. Un lote referenciado por una venta no se puede modificar ni eliminar; una obra social asociada a ventas no se puede eliminar. Editar descuento afecta solo ventas futuras. Las ventas tienen alta y consulta histórica, sin edición ni borrado.
 7. Los identificadores son enteros positivos. Una baja de medicamento referenciado por ventas/lotes se rechaza con `409` para preservar integridad e historial.
 8. Una misma petición no puede repetir el mismo medicamento como líneas separadas; el DTO rechaza duplicados para evitar ambigüedad y sobreventa accidental.
 
@@ -52,7 +52,7 @@ Construir una API REST para administrar medicamentos, lotes, obras sociales y ve
 
 ### RF-03 — Lotes e inventario
 
-- Implementar `POST /api/lotes` y `GET /api/lotes?medicamentoId=&vencidos=false`.
+- Implementar CRUD administrativo de lotes y `GET /api/lotes?medicamentoId=&vencidos=false`; `GET /api/lotes/:id` es público.
 - Validar medicamento existente, cantidad positiva, código y vencimiento; consultar por medicamento y filtrar vencidos/no vencidos.
 - Un lote vencido no aporta stock vendible. La respuesta nunca incluye `costo` a actores no autorizados.
 
@@ -60,10 +60,10 @@ Construir una API REST para administrar medicamentos, lotes, obras sociales y ve
 
 ### RF-04 — Obras sociales
 
-- Implementar `GET /api/obras-sociales`.
+- Implementar CRUD administrativo y listado/consulta pública de campos no sensibles.
 - Mostrar únicamente campos no sensibles necesarios para la operación; aplicar descuento configurado al subtotal al vender.
 
-**Aceptación:** respuestas no filtran credenciales, datos personales ni información sensible; descuentos inválidos fuera de 0–100 no pueden persistirse.
+**Aceptación:** respuestas no filtran credenciales, datos personales ni información sensible; descuentos entre 0 y 100 con hasta dos decimales pueden guardarse, descuentos fuera del rango no pasan DTO ni constraint PostgreSQL; no se elimina una obra social referenciada por ventas.
 
 ### RF-05 — Venta transaccional
 
@@ -110,8 +110,8 @@ La entrega funcional queda terminada cuando:
 |---|---|---|
 | RF-01 | hash/token/roles | registro, login y acceso denegado |
 | RF-02 | reglas/filtros del servicio | CRUD, búsqueda/paginación y códigos |
-| RF-03 | filtros/validación de inventario | alta y consulta de lotes |
-| RF-04 | cálculo/serialización de descuento | listado sin campos sensibles |
+| RF-03 | filtros/validación de inventario y reglas de edición | CRUD, filtros, privacidad y referencias históricas |
+| RF-04 | cálculo/rango/serialización de descuento | CRUD, límites de descuento, listado sin campos sensibles e historial |
 | RF-05 | FEFO/descuento/rollback | venta válida, falta de stock y atomicidad |
 | RF-06 | validación/serialización de DTO | prefijo, validaciones y contrato Swagger |
 

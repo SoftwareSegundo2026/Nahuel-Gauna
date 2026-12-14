@@ -104,6 +104,12 @@ describe('VentasService', () => {
     expect(tx.saveLots).not.toHaveBeenCalled();
   });
 
+  it('allows omitting the prescription flag for medicines that do not require one', async () => {
+    const result = await service.create({ items: [{ medicamentoId: 1, cantidad: 1 }] });
+    expect(result.id).toBe(100);
+    expect(tx.saveVenta).toHaveBeenCalled();
+  });
+
   it('rejects insufficient valid stock and does not persist a sale', async () => {
     tx.findLotsForUpdate.mockResolvedValueOnce([
       Object.assign(new Lote(), { ...firstLot, cantidad: 1, fechaVencimiento: '2020-01-01' }),

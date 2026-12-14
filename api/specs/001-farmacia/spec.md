@@ -1,6 +1,6 @@
 # Especificación — API de Farmacia
 
-**Estado:** alcance funcional y CI del PR #14 verificados; cierre documental y requisitos externos pendiente
+**Estado:** alcance funcional integrado; CI del merge final `a64f233` (PR #18, run #41) verificado; ruleset de `develop` activo. La entrega en Classroom es externa y solo se considera hecha tras confirmación del alumno.
 **Dominio asignado:** Farmacia (`Programacion-Final/DOMINIO.md`)  
 **Ubicación de la aplicación:** `/api` en la raíz del repositorio.
 

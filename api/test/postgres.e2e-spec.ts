@@ -183,7 +183,7 @@ Jest.describe('PostgreSQL integration (real migrations and transactions)', () =>
       const constraint = `IT_reject_detail_${Date.now()}`;
 
       await dataSource.query(
-        `ALTER TABLE "detalles_venta" ADD CONSTRAINT "${constraint}" CHECK ("precioUnitario" < 0)`,
+        `ALTER TABLE "detalles_venta" ADD CONSTRAINT "${constraint}" CHECK ("precioUnitario" < 0) NOT VALID`,
       );
       try {
         await request(app.getHttpServer())

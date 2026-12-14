@@ -132,7 +132,9 @@ La suite PostgreSQL contiene comprobaciones de migración/seed, OpenAPI, autoriz
 
 ## CI y entrega
 
-El workflow [farmacia-ci.yml](../.github/workflows/farmacia-ci.yml) ejecuta instalación congelada, lint, build, unit tests y e2e; además levanta PostgreSQL 16 para migraciones, seed idempotente y pruebas de integración. Como evidencia, el PR #14 terminó con 4/4 checks exitosos: `quality` y `postgres-integration` en `push` y `pull_request` para el commit `4aec821`. Esa evidencia corresponde a ese commit; revisar el run asociado a cualquier commit posterior antes de afirmar que está validado. Para completar la entrega académica, comprobar en GitHub que la protección de `develop` exige ambos jobs, revisar el hash final de `develop` y entregar el enlace del repositorio en Classroom antes del cierre.
+El workflow [farmacia-ci.yml](../.github/workflows/farmacia-ci.yml) ejecuta instalación congelada, lint, build, unit tests y e2e; además levanta PostgreSQL 16 para migraciones, seed idempotente y pruebas de integración. Como evidencia histórica, el PR #14 terminó con 4/4 checks exitosos (`quality` y `postgres-integration` en `push` y `pull_request`) para `4aec821`; para el resultado más reciente, ver el cierre actualizado abajo.
+
+**Cierre actualizado (14 de diciembre de 2026):** el PR #17 quedó integrado en `develop` como `ee4e8c6b604ca02d2e8f322aa6953f291c4f4ff1`; el run #38 de Farmacia API CI terminó con `quality` y `postgres-integration` exitosos. En GitHub Settings está activo el ruleset `Protect develop — PR and CI required`, dirigido a `develop`, con PR obligatorio, esos dos checks requeridos, force-push bloqueado y borrado restringido (0 aprobaciones obligatorias). La auditoría local de secretos fue acotada a paths versionados y patrones comunes: `.env.example` tiene placeholders, `.env` está ignorado y no se reportaron otros archivos coincidentes; no se analizó exhaustivamente el historial.
 
 ### Verificación post-merge (2026-12-14)
 
